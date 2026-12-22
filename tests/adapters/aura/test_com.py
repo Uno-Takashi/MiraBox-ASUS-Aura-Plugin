@@ -416,7 +416,7 @@ def test_every_com_initialisation_is_undone_and_a_simple_binding_needs_none():
     bare = ComAuraSdk(load_api=lambda: Bare())
     bare.acquire()
     bare.abandon()
-    assert log[-1] == ("bare", 0)
+    assert ("bare", 0) not in log and log[-1] == ("api", "uninitialize", 2, "aura-sdk")  # nothing owed: not called
 
 
 def test_an_elevated_holder_reads_as_busy_and_lock_errors_name_the_lock():

@@ -201,8 +201,9 @@ class ComAuraSdk:
         if self._locked:
             self._locked = False
             self._lock.release()
-        self._api.uninitialize_thread(self._com_inits)  # as many as were made, or COM stays initialised
-        self._com_inits = 0
+        if self._com_inits:  # as many as were made, or COM stays initialised; none owed, none called
+            self._api.uninitialize_thread(self._com_inits)
+            self._com_inits = 0
         self._load_error = ControlFailed("the SDK object was dropped (asus-aura --no-release)")
 
     # --- the port ---
@@ -219,7 +220,7 @@ class ComAuraSdk:
         self._call(lambda: self._write(device, colors), f"Apply on {device.name}")
 
     def abandon(self) -> None:
-        self._call(self._abandon, "dropping the SDK object", self.list_timeout)
+        self._call(self._abandon, "ending COM", self.list_timeout)
 
     def release(self) -> None:
         # as long as a take-over may take: the hand-back waits behind a SwitchMode or Enumerate still running
