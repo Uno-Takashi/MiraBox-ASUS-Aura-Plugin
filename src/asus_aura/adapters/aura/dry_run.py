@@ -16,6 +16,7 @@ from ...domain.availability import Availability
 from ...domain.colors import from_aura_value
 from ...domain.devices import AuraDevice, describe
 from ..simulator.scenarios import build
+from .lock import LOCK_NAME
 
 PREFIX = "dry run: would"
 
@@ -36,6 +37,8 @@ class DryRunSdk:
         if self._sim.held:
             return
         self._sim.acquire()  # through the gate: create, SwitchMode
+        busy = "refused while the Stream Dock plugin or another asus-aura holds the lighting"
+        self._say(f"take the control lock {LOCK_NAME} ({busy})")
         self._say(f"create {gate.SDK_PROGID} {gate.SDK_CLSID} in process and ask for IAuraSdk2")
         self._say("call IAuraSdk2.SwitchMode(): the lights stop following Armoury Crate")
 
@@ -57,4 +60,4 @@ class DryRunSdk:
         if not self._sim.held:
             return
         self._sim.release()
-        self._say("call IAuraSdk2.ReleaseControl(0): Armoury Crate shows its own lighting again")
+        self._say("call IAuraSdk2.ReleaseControl(0): Armoury Crate shows its own lighting again; give back the lock")

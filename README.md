@@ -66,6 +66,7 @@ Keys stay white and never show the lighting colour:
 | A dot right of the value | A change shown at once, not yet written. |
 | `SERVICE OFF`, `NO AURA SDK`, `WINDOWS ONLY` (dim) | The Aura SDK cannot be used: Armoury Crate's LightingService is not running, the SDK is not installed, or this is not Windows. Presses are refused with a warning. |
 | `ERROR` | Taking control or writing failed; the plugin handed control back. The next press tries again. |
+| `BUSY` | The command line (`asus-aura`) holds the lighting right now. Wait until it ends, then press again. |
 | `SET UP` | The action names a device that was not found. Pick it again in its settings. |
 
 ## Requirements
@@ -159,6 +160,9 @@ Details and sources: [docs/protocol.md](docs/protocol.md); why this way in: [doc
   SMBus access, stopping or reconfiguring Armoury Crate or its services, or saving anything to the hardware.
 - Control is taken only when you press or turn something, and handed back on Back to Armoury Crate, when Stream
   Dock ends the plugin, and after any failure.
+- One program at a time: the plugin and the command line never hold the lighting together (a named mutex in your
+  Windows session). While one holds it, the other is refused: the command line exits 4 ("busy"), the plugin shows
+  `BUSY`.
 
 ## Troubleshooting
 
@@ -168,6 +172,7 @@ Details and sources: [docs/protocol.md](docs/protocol.md); why this way in: [doc
 | `SERVICE OFF` or `NO AURA SDK` | Start or repair Armoury Crate (its LightingService must run). `asus-aura doctor` says what is missing. |
 | `ERROR` after a press | See `logs\plugin.log` in the plugin folder (`%APPDATA%\HotSpot\StreamDock\plugins\com.unotakashi.asusaura.sdPlugin\logs`). |
 | Armoury Crate's lighting does not come back | Press Back to Armoury Crate, or run `asus-aura release`. |
+| `asus-aura` says "busy" (exit 4) | The Stream Dock plugin holds the lighting: press Back to Armoury Crate there (or quit Stream Dock) first. |
 | A device is missing | Press &#x21bb; in the settings; only device types ASUS documents are used. |
 
 ## Untested

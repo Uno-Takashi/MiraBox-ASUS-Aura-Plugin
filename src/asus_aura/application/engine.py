@@ -26,7 +26,7 @@ from enum import StrEnum
 from ..domain.availability import Availability
 from ..domain.devices import ALL, AuraDevice
 from ..domain.effects import frame
-from ..domain.errors import InvalidValue
+from ..domain.errors import ControlBusy, InvalidValue
 from ..domain.gate import FRAME_INTERVAL, apply_verdict
 from ..domain.look import DEFAULT_LOOK, Look
 from .ports import AuraSdk, Clock, Log, NullLog, Scheduler, SystemClock, TaskRunner
@@ -55,6 +55,7 @@ class EngineView:
     default: Look = DEFAULT_LOOK  # the look of the "all devices" target
     pending: frozenset[str] = frozenset()  # targets with a change not yet written ("" = all)
     error: str | None = None  # why control failed
+    busy: bool = False  # it failed because another program of this plugin holds the lighting
 
     def look(self, target: str) -> Look:
         if target == ALL:
@@ -299,14 +300,14 @@ class LightingEngine:
             self.sdk.acquire()
             devices = tuple(self.sdk.devices())
         except Exception as e:
-            self._fail(f"taking control: {e}")
+            self._fail(f"taking control: {e}", busy=isinstance(e, ControlBusy))
             return False
         with self._lock:
             self._work.acquire = False
             self._work.dirty_all = True  # the plugin's look on every device, now
             self._started = self._clock.now()
             v = self._view
-            self._view = replace(v, control=Control.HELD, devices=devices, listed=True, error=None)
+            self._view = replace(v, control=Control.HELD, devices=devices, listed=True, error=None, busy=False)
         names = ", ".join(d.name for d in devices) or "none"
         self._log.info(f"took control of the Aura lighting; devices: {names}")
         self._publish()
@@ -369,7 +370,7 @@ class LightingEngine:
             self._work.dirty, self._work.dirty_all = set(), False
             self._frames.clear()
             self._applied.clear()
-            self._view = replace(self._view, control=Control.RELEASED, pending=frozenset(), error=None)
+            self._view = replace(self._view, control=Control.RELEASED, pending=frozenset(), error=None, busy=False)
         error = None
         if held:
             try:
@@ -388,7 +389,7 @@ class LightingEngine:
         for find in finds:
             self._call(find, view)
 
-    def _fail(self, message: str) -> None:
+    def _fail(self, message: str, busy: bool = False) -> None:
         """Something failed: drop what was asked, show why, and hand control back (it may be held). FAILED is set
         before ReleaseControl runs, so a gesture arriving meanwhile asks to take control again."""
         self._log.error(message)
@@ -399,7 +400,7 @@ class LightingEngine:
             finds, self._work.finds = self._work.finds, []
             self._frames.clear()
             self._applied.clear()
-            self._view = replace(self._view, control=Control.FAILED, pending=frozenset(), error=message)
+            self._view = replace(self._view, control=Control.FAILED, pending=frozenset(), error=message, busy=busy)
             view = self._view
         try:
             self.sdk.release()

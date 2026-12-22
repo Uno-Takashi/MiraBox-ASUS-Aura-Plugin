@@ -21,6 +21,7 @@ if sys.platform == 'win32':
         'comtypes.typeinfo',
         'asus_aura.adapters.aura.aura_api',
         'asus_aura.adapters.aura.windows_probe',
+        'asus_aura.adapters.aura.windows_lock',
     ]
 
 a = Analysis(

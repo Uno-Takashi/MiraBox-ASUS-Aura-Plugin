@@ -38,7 +38,11 @@ relative_files = true
 # The comtypes interface definitions and the Windows status probes load only on Windows; the live tests in
 # tests/adapters/aura/test_windows_live.py check them there (read only: they create no SDK object), and
 # scripts/exe_smoke.py and scripts/cli_smoke.py check them in the frozen binaries.
-omit = ["src/asus_aura/adapters/aura/aura_api.py", "src/asus_aura/adapters/aura/windows_probe.py"]
+omit = [
+    "src/asus_aura/adapters/aura/aura_api.py",
+    "src/asus_aura/adapters/aura/windows_probe.py",
+    "src/asus_aura/adapters/aura/windows_lock.py",
+]
 
 [tool.coverage.report]
 fail_under = 95

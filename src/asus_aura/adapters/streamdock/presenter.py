@@ -13,7 +13,7 @@ from ...domain.effects import swatch
 from ...domain.look import EFFECT_NAMES, EFFECTS, Effect
 from ..render import DEFAULT_THEME, THEMES, KeyPicture, KnobPicture, data_url, draw_key, draw_knob
 
-HELD, RELEASED, UNAVAILABLE, FAILED, SETUP = "held", "released", "unavailable", "failed", "setup"
+HELD, RELEASED, UNAVAILABLE, FAILED, BUSY, SETUP = "held", "released", "unavailable", "failed", "busy", "setup"
 
 
 def state(view: EngineView, target: str) -> str:
@@ -21,7 +21,7 @@ def state(view: EngineView, target: str) -> str:
     if not view.available:
         return UNAVAILABLE
     if view.control == Control.FAILED:
-        return FAILED
+        return BUSY if view.busy else FAILED
     if not view.has_target(target):
         return SETUP
     return HELD if view.control == Control.HELD else RELEASED
@@ -43,7 +43,7 @@ def _rgb(c: Rgb) -> tuple[int, int, int]:
 
 # --- keys -------------------------------------------------------------------------------------------------
 
-STATE_CAPTIONS = {RELEASED: "RELEASED", FAILED: "ERROR", SETUP: "SET UP"}
+STATE_CAPTIONS = {RELEASED: "RELEASED", FAILED: "ERROR", BUSY: "BUSY", SETUP: "SET UP"}
 
 
 def _not_held(view: EngineView, s: str, icon: str) -> KeyPicture:
@@ -64,7 +64,7 @@ def preset_key(view: EngineView, target: str, name: str) -> KeyPicture:
     s = state(view, target)
     if s == UNAVAILABLE:
         return _not_held(view, s, "preset")
-    if s in (FAILED, SETUP):
+    if s in (FAILED, BUSY, SETUP):
         return KeyPicture("preset", STATE_CAPTIONS[s])
     return KeyPicture("preset", name)
 
@@ -82,7 +82,9 @@ def release_key(view: EngineView) -> KeyPicture:
         return _not_held(view, UNAVAILABLE, "release")
     if view.control == Control.HELD:
         return KeyPicture("release", "RELEASE")
-    return KeyPicture("release", "ERROR" if view.control == Control.FAILED else "RELEASED", dim=True)
+    if view.control == Control.FAILED:
+        return KeyPicture("release", "BUSY" if view.busy else "ERROR", dim=True)
+    return KeyPicture("release", "RELEASED", dim=True)
 
 
 def key_url(picture: KeyPicture) -> str:
@@ -108,6 +110,8 @@ def _base(view: EngineView, target: str, theme_setting: object) -> tuple[str, Kn
         return s, _with(picture, caption=caption or "UNAVAILABLE", tone="critical", faded=True, swatch="cross")
     if s == FAILED:
         return s, _with(picture, caption="ERROR", tone="critical", faded=True, swatch="cross")
+    if s == BUSY:
+        return s, _with(picture, caption="BUSY", tone="error", faded=True)
     if s == SETUP:
         return s, _with(picture, caption="SET UP", tone="error", faded=True)
     if s == RELEASED:

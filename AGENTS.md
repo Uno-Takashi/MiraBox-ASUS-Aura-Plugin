@@ -80,7 +80,9 @@ domain  <-  application  <-  adapters  <-  composition roots
   and stopping, restarting or reconfiguring Armoury Crate or its services. Do not widen the gate without a source in
   docs/protocol.md, simulator support, tests, and a try on real hardware with the user present.
 - **Control.** Take control only on a user gesture (a press, a turn, the property inspector's find button); hand it
-  back on the Release key, when the plugin ends, and after a failure. Nothing is saved to the hardware.
+  back on the Release key, when the plugin ends, and after a failure. Nothing is saved to the hardware. One program
+  of this plugin holds the lighting at a time: the control lock (`adapters/aura/lock.py`, a named mutex on Windows)
+  is taken before the class is created and given back after `ReleaseControl`, on the SDK worker thread.
 - **Real hardware.** Tests never create the SDK object. On a real PC, only `doctor`, the dry run and the read-only
   probes may run without the user; anything that takes control (`list`, `set`, `effect`, `release`, the plugin's
   gestures) runs only with the user present and agreeing (docs/hardware-test.md).

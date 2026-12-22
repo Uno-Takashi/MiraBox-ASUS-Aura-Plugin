@@ -23,7 +23,8 @@ from typing import Any
 from ...domain import gate
 from ...domain.availability import UNSUPPORTED, Availability
 from ...domain.devices import ALL_TYPES, AuraDevice, RawDevice, identify
-from ...domain.errors import AuraError, ControlFailed, SdkUnavailable
+from ...domain.errors import AuraError, ControlBusy, ControlFailed, SdkUnavailable
+from .lock import BUSY, ControlLock, NoLock
 
 
 def load_api() -> Any:
@@ -42,8 +43,10 @@ class ComAuraSdk:
         timeout: float = 5.0,
         list_timeout: float = 20.0,
         clock: Callable[[], float] = time.monotonic,
+        lock: ControlLock | None = None,
     ):
         self._load_api = load_api
+        self._lock = lock or NoLock()  # taken and given back on the worker thread only
         self._probe = probe
         self.timeout = timeout
         self.list_timeout = list_timeout  # taking control and listing can take seconds on a busy LightingService
@@ -56,6 +59,7 @@ class ComAuraSdk:
         self._load_error: Exception | None = None
         self._sdk: Any = None  # created (ReleaseControl is sent whenever it is, even after a failed SwitchMode)
         self._held = False  # SwitchMode succeeded
+        self._locked = False  # this program holds the control lock
         self._handles: dict[str, tuple[Any, Any, int, int]] = {}  # id -> (device, lights, count, type)
         self._lights: dict[str, list[Any]] = {}
         self._applied: dict[str, float] = {}
@@ -103,6 +107,10 @@ class ComAuraSdk:
     def _acquire(self) -> None:
         if self._held:
             return
+        if not self._locked:
+            if not self._lock.try_acquire():
+                raise ControlBusy(BUSY)  # the Stream Dock plugin or another asus-aura holds the lighting
+            self._locked = True
         self._gate(gate.CREATE)
         try:
             sdk = self._api.create_sdk()
@@ -158,15 +166,17 @@ class ComAuraSdk:
 
     def _release(self) -> None:
         sdk = self._sdk
-        if sdk is None:
-            return
-        gate.require(gate.release_verdict(0))
-        self._gate(gate.RELEASE_CONTROL)
         try:
-            sdk.ReleaseControl(0)
+            if sdk is not None:
+                gate.require(gate.release_verdict(0))
+                self._gate(gate.RELEASE_CONTROL)
+                sdk.ReleaseControl(0)
         finally:
             self._sdk, self._held = None, False
             self._handles, self._lights, self._applied = {}, {}, {}
+            if self._locked:  # after ReleaseControl: the next program may take control now
+                self._locked = False
+                self._lock.release()
 
     # --- the port ---
     def availability(self) -> Availability:

@@ -89,7 +89,9 @@ no COM object was created, and no service was touched. Identifiers (device insta
   settings.
 - Take control only on a user gesture, and hand it back (`ReleaseControl(0)`) on the Release key, on exit and on
   fatal errors. Restoring the previous lighting means handing control back to Armoury Crate.
-- One SDK client at a time: the plugin process owns it, and the test CLI refuses while the plugin holds control.
+- One SDK client at a time: whoever takes control first (the plugin, or one `asus-aura` run) holds a named mutex in
+  the logon session (`Local\com.unotakashi.asusaura.control`) until it hands control back; the other is refused
+  (the command line exits 4 with "busy", the plugin shows `BUSY`).
 - Fail soft: if LightingService is not running, the class is missing or a call fails, show "unavailable" and keep
   retrying slowly. Never fall back to another interface on its own.
 

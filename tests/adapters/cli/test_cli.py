@@ -206,3 +206,8 @@ def test_ctrl_c_while_writing_hands_back():
     sdk.write = interrupted
     code, _, _, _ = run(["set", "#ff0000"], sdk)
     assert code == app.EXIT_INTERRUPTED and sdk.calls[-1] == gate.RELEASE_CONTROL
+
+
+def test_the_command_line_refuses_while_the_plugin_holds_the_lighting():
+    code, _, err, _ = run(["set", "#ff0000"], build("busy"))
+    assert code == app.EXIT_CONTROL and "another program" in err

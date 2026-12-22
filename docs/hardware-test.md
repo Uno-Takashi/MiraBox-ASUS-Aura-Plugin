@@ -15,6 +15,8 @@ Use the command line from a release zip, or a build from this repository (`dist\
 2. `.\asus-aura.exe --dry-run list` and `.\asus-aura.exe --dry-run set '#ff0000' --hold 10` - read the calls they
    would make (create, `SwitchMode`, `Enumerate(0)`, the colour writes, `ReleaseControl(0)`). Nothing is created.
 3. Note what Armoury Crate shows now (effect and colours), so you can tell when it comes back.
+4. Make sure the Stream Dock plugin does not hold the lighting (press Back to Armoury Crate, or quit Stream Dock):
+   only one program of this plugin holds it at a time, so otherwise every command exits 4 with "busy".
 
 ## Part A: the command line (takes control)
 

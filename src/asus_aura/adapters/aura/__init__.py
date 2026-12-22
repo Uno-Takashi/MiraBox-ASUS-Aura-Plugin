@@ -3,6 +3,7 @@
 - `com`: ASUS's Aura SDK (COM class `aura.sdk.1`) on a COM worker thread, every call through the write gate;
   `aura_api` holds the comtypes interface definitions (static, only the six interfaces the plugin may use)
 - `windows_probe`: the read-only availability probes (registry, service control manager, file version)
+- `lock`, `windows_lock`: the control lock (one program of this plugin holds the lighting at a time)
 - `dry_run`: prints the calls a command would make, through the gate, and creates nothing
 - `unsupported`: everywhere but Windows
 """
@@ -34,8 +35,9 @@ def system_sdk(platform: str | None = None) -> Any:
     platform = platform or sys.platform
     if platform == "win32":
         from .com import ComAuraSdk
+        from .windows_lock import NamedMutex
 
-        return ComAuraSdk(probe=system_probe(platform))
+        return ComAuraSdk(probe=system_probe(platform), lock=NamedMutex())
     from .unsupported import UnsupportedSdk
 
     return UnsupportedSdk(platform)

@@ -496,3 +496,19 @@ def test_the_caller_thread_does_not_draw():
     assert len(publishes) == 1  # one publish job for the burst
     runner.run()
     assert seen[-1].default.brightness == 85
+
+
+def test_busy_when_another_program_of_the_plugin_holds_the_lighting():
+    from asus_aura.domain.errors import ControlBusy
+
+    engine, sdk, runner, _ = make()
+    sdk.fail["acquire"] = ControlBusy("held by asus-aura")
+    got, done = results()
+    engine.change("", lambda look: RED, done)
+    runner.run()
+    v = engine.view()
+    assert v.control == Control.FAILED and v.busy and got == [False]
+    del sdk.fail["acquire"]
+    engine.change("", lambda look: RED)
+    runner.run()
+    assert engine.view().control == Control.HELD and not engine.view().busy

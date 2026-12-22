@@ -20,6 +20,11 @@ class ControlFailed(AuraError):
     """Taking control, listing the devices, writing or releasing failed (the SDK refused, or the call timed out)."""
 
 
+class ControlBusy(ControlFailed):
+    """Another program of this plugin holds the lighting (the Stream Dock plugin or another `asus-aura`): one at a
+    time, so two never write over each other or hand back the other's control."""
+
+
 class DeviceNotFound(AuraError):
     """The device a target names is not among the devices the SDK listed."""
 

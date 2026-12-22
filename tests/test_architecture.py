@@ -7,8 +7,8 @@ domain  <-  application  <-  adapters  <-  composition roots (asus_aura/__init__
   adapter, comtypes, ctypes, PIL or websocket
 - render takes plain view models: it imports neither the domain nor the application
 - aura and simulator do not import the Stream Dock or render adapters
-- only the static COM binding (adapters/aura/aura_api.py) imports comtypes, and only it and the Windows probes use
-  ctypes
+- only the static COM binding (adapters/aura/aura_api.py) imports comtypes, and only it, the Windows probes and the
+  Windows control lock use ctypes
 """
 
 from __future__ import annotations
@@ -98,7 +98,11 @@ def test_only_the_static_binding_imports_comtypes():
 
 def test_only_the_binding_and_the_windows_probes_use_ctypes_and_the_registry():
     users = {module_name(p) for p in MODULES if {top(u) for u in imports(p)} & {"ctypes", "winreg"}}
-    assert users == {"asus_aura.adapters.aura.aura_api", "asus_aura.adapters.aura.windows_probe"}
+    assert users == {
+        "asus_aura.adapters.aura.aura_api",
+        "asus_aura.adapters.aura.windows_probe",
+        "asus_aura.adapters.aura.windows_lock",
+    }
 
 
 def test_the_checker_resolves_relative_imports():

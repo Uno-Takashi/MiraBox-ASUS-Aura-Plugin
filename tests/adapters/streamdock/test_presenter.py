@@ -99,3 +99,13 @@ def test_effect_dial():
     assert presenter.effect_dial(held(replace(VIOLET, on=False)), "", None).caption == "PRESS"
     assert presenter.effect_dial(EngineView(READY), "", Effect.CYCLE).chosen == 2
     assert presenter.knob_url(p).startswith("data:image/png")
+
+
+def test_busy_when_the_command_line_holds_the_lighting():
+    busy = held(control=Control.FAILED, busy=True)
+    assert presenter.state(busy, "") == presenter.BUSY
+    assert presenter.power_key(busy, "").caption == "BUSY"
+    assert presenter.preset_key(busy, "", "VIOLET").caption == "BUSY"
+    assert presenter.release_key(busy) == presenter.KeyPicture("release", "BUSY", dim=True)
+    knob = presenter.brightness_knob(busy, "", "status")
+    assert (knob.caption, knob.tone, knob.value, knob.faded) == ("BUSY", "error", "--", True)

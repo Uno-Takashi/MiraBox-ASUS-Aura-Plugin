@@ -10,7 +10,7 @@ from asus_aura.adapters.simulator import (
 )
 from asus_aura.domain import gate
 from asus_aura.domain.availability import UNSUPPORTED, Service
-from asus_aura.domain.errors import ControlFailed, GateRefused, SdkUnavailable
+from asus_aura.domain.errors import ControlBusy, ControlFailed, GateRefused, SdkUnavailable
 
 
 def test_the_desk_and_the_documented_order():
@@ -52,7 +52,11 @@ def test_the_gate_and_pacing_apply():
 
 
 def test_scenarios():
-    assert set(SCENARIOS) == {"1", "multi", "stopped", "missing", "refuse", "real-status"}
+    assert set(SCENARIOS) == {"1", "multi", "stopped", "missing", "refuse", "busy", "real-status"}
+    busy = build("busy")
+    with pytest.raises(ControlBusy, match="another program"):
+        busy.acquire()
+    assert busy.calls == [] and not busy.created  # refused before anything is created
     multi = build("multi")
     multi.acquire()
     assert [d.name for d in multi.devices()] == ["AURA Mainboard", "AURA Addressable Strip", "AURA DRAM", "AURA DRAM"]

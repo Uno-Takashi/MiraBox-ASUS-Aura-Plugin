@@ -216,3 +216,69 @@ def test_a_failed_switch_mode_is_still_handed_back_and_allows_no_write():
         sdk.devices()
     sdk.release()
     assert log[-1] == ("sdk", "call", "ReleaseControl", 0)
+
+
+class FakeLock:
+    """The control lock port: free or held by another program; records on which thread it is used."""
+
+    def __init__(self, free: bool = True):
+        self.free = free
+        self.held = False
+        self.threads: list[str] = []
+
+    def try_acquire(self):
+        self.threads.append(threading.current_thread().name)
+        if not self.free:
+            return False
+        self.held = True
+        return True
+
+    def release(self):
+        self.threads.append(threading.current_thread().name)
+        self.held = False
+
+
+def test_the_control_lock_is_held_from_before_creating_until_after_release_control():
+    from asus_aura.adapters.aura.lock import NoLock
+
+    log, lock = [], FakeLock()
+    sdk = make(log, lock=lock)
+    sdk.acquire()
+    assert lock.held and log[0] == ("api", "create_sdk")
+    sdk.release()
+    assert not lock.held and log[-1] == ("sdk", "call", "ReleaseControl", 0)
+    assert set(lock.threads) == {"aura-sdk"}  # a mutex belongs to the thread that took it
+    assert NoLock().try_acquire() and NoLock().release() is None
+
+
+def test_busy_when_another_program_holds_the_lighting():
+    from asus_aura.domain.errors import ControlBusy
+
+    log = []
+    sdk = make(log, lock=FakeLock(free=False))
+    with pytest.raises(ControlBusy, match="another program of this plugin"):
+        sdk.acquire()
+    assert log == []  # nothing created, nothing called
+    sdk.release()  # nothing to give back
+    assert log == []
+
+
+def test_the_lock_is_given_back_when_creating_fails():
+    log, lock = [], FakeLock()
+    sdk = make(log, fail={"create": OSError("class not registered")}, lock=lock)
+    with pytest.raises(SdkUnavailable):
+        sdk.acquire()
+    assert lock.held
+    sdk.release()
+    assert not lock.held
+
+
+def test_taking_the_lock_once_per_hold():
+    log, lock = [], FakeLock()
+    sdk = make(log, fail={"switch": OSError("refused")}, lock=lock)
+    with pytest.raises(ControlFailed):
+        sdk.acquire()
+    with pytest.raises(ControlFailed):
+        sdk.acquire()  # tries again while still holding the lock: not taken twice
+    assert lock.threads.count("aura-sdk") == 1
+    sdk.release()

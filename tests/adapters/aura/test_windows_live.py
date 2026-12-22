@@ -38,3 +38,31 @@ def test_the_binding_loads_and_matches_the_installed_sdk():
     if not a.registered:
         pytest.skip("the Aura SDK is not installed here (no Armoury Crate)")
     assert aura_api.layout_mismatches(a.sdk_path) == []
+
+
+def test_the_named_mutex_admits_one_holder_at_a_time():
+    import threading
+    import uuid
+
+    from asus_aura.adapters.aura.windows_lock import NamedMutex
+
+    name = rf"Local\asus-aura-test-{uuid.uuid4()}"  # a test mutex of its own, never the plugin's
+    first = NamedMutex(name)
+    assert first.try_acquire() and first.try_acquire()  # taken once, asked twice
+    seen = []
+
+    def other_program():
+        m = NamedMutex(name)
+        seen.append(m.try_acquire())
+        m.release()
+
+    t = threading.Thread(target=other_program)
+    t.start()
+    t.join()
+    assert seen == [False]
+    first.release()
+    first.release()
+    t = threading.Thread(target=other_program)
+    t.start()
+    t.join()
+    assert seen == [False, True]

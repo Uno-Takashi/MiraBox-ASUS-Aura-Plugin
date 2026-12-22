@@ -23,6 +23,10 @@ same change (with a source, simulator support, tests and a try on real hardware 
   SDK Armoury Crate installed.
 - One worker thread owns every COM object (`aura-sdk`, multithreaded apartment, `adapters/aura/com.py`). Timeouts:
   20 s for taking control and listing, 5 s for a write or the hand-back.
+- One program at a time: before creating the class, the SDK worker takes a named mutex in the logon session
+  (`Local\com.unotakashi.asusaura.control`, `adapters/aura/windows_lock.py`) and gives it back after
+  `ReleaseControl`. While the Stream Dock plugin or one `asus-aura` run holds it, the other is refused with
+  `ControlBusy` (the command line exits 4, the plugin shows `BUSY`) and creates nothing.
 - No credentials. The availability is read without COM: the registry (`HKCR\aura.sdk.1\CLSID`,
   `HKCR\CLSID\{...}\InprocServer32`), the DLL's file version, and LightingService's state (service control manager,
   query rights only).

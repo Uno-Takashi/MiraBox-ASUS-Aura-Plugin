@@ -5,6 +5,7 @@
 - "stopped": "1" while Armoury Crate's LightingService is not running (every gesture is refused).
 - "missing": the Aura SDK is not installed.
 - "refuse": SwitchMode fails (control cannot be taken).
+- "busy": another program of this plugin holds the control lock (the plugin while a command runs, or the reverse).
 - "real-status": the devices of "1" with the real availability probes of this system (reads only: the class
   registration and LightingService's state). scripts/exe_smoke.py uses it to check that a frozen build loads its
   Windows probes; nothing is created and no light changes.
@@ -18,7 +19,7 @@ from collections.abc import Callable
 from ...domain.availability import Availability, Service
 from .sdk import SimulatedAuraSdk, SimulatedDevice
 
-SCENARIOS = ("1", "multi", "stopped", "missing", "refuse", "real-status")
+SCENARIOS = ("1", "multi", "stopped", "missing", "refuse", "busy", "real-status")
 
 
 def _desk() -> list[SimulatedDevice]:
@@ -43,6 +44,8 @@ def build(scenario: str, availability: Callable[[], Availability] | None = None)
         return SimulatedAuraSdk(*_desk(), registered=False, service=Service.MISSING)
     if scenario == "refuse":
         return SimulatedAuraSdk(*_desk(), refuse_control=True)
+    if scenario == "busy":
+        return SimulatedAuraSdk(*_desk(), busy=True)
     if scenario == "real-status":
         return SimulatedAuraSdk(*_desk(), availability=availability)
     return SimulatedAuraSdk(*_desk())

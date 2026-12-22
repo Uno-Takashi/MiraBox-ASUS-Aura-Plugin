@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from ...domain import gate
 from ...domain.availability import Availability, Service
 from ...domain.devices import ALL_TYPES, AuraDevice, RawDevice, identify
-from ...domain.errors import ControlFailed, SdkUnavailable
+from ...domain.errors import ControlBusy, ControlFailed, SdkUnavailable
 
 ARMOURY_CRATE_COLOR = 0x00FF8000  # what the simulated Armoury Crate profile shows (0x00BBGGRR: an azure blue)
 SDK_PATH = r"C:\Program Files\ASUS\AuraSDK\AuraSdk_x64.dll"
@@ -44,6 +44,7 @@ class SimulatedAuraSdk:
         service: Service = Service.RUNNING,
         refuse_control: bool = False,
         fail_writes: bool = False,
+        busy: bool = False,
         clock: Callable[[], float] = time.monotonic,
         availability: Callable[[], Availability] | None = None,
     ):
@@ -52,6 +53,7 @@ class SimulatedAuraSdk:
         self.service = service
         self.refuse_control = refuse_control
         self.fail_writes = fail_writes
+        self.busy = busy  # another program of this plugin holds the control lock
         self._clock = clock
         self._availability = availability
         self.held = False  # SwitchMode succeeded
@@ -80,6 +82,8 @@ class SimulatedAuraSdk:
         a = self.availability()
         if not a.ok:
             raise SdkUnavailable(a.reason)
+        if self.busy:
+            raise ControlBusy("the lighting is held by another program of this plugin (simulated)")
         self._gate(gate.CREATE)
         self.created = True
         self._gate(gate.SWITCH_MODE)
