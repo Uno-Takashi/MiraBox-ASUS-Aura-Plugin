@@ -122,6 +122,35 @@ scaling; the Armoury Crate profile cannot be read; nothing persists across a reb
   this PC (simulated SDK, dry run, doctor). No SDK object was created; the first real session follows
   [hardware-test.md](hardware-test.md).
 
+## First hardware session (2026-12-22)
+
+Run with the owner present, following [hardware-test.md](hardware-test.md). Result: **the Aura SDK lists no
+devices on this PC, so the plugin is on hold** (the owner's decision on 2026-12-22).
+
+- `asus-aura doctor` and the dry runs: as expected (SDK 3.8.1.0 registered, LightingService running, binding and
+  layout match; nothing created).
+- Step A1 (`asus-aura list --hold 10`): `SwitchMode` returned at once, then `Enumerate(0)` did not answer within the
+  command's 20 s limit (exit 4 after about 74 s). The lights did not change at any point.
+- A diagnostic script making only the gate's calls (create, `SwitchMode`, `Enumerate(0)`, `Count`,
+  `ReleaseControl(0)`; no colour written) timed each call in both COM apartments:
+
+  | Apartment | create | `SwitchMode` | `Enumerate(0)` | devices | `ReleaseControl(0)` |
+  |---|---|---|---|---|---|
+  | multithreaded (as the plugin) | 0.09 s | 0.02 s | 53 s | **0** | 28 s |
+  | single-threaded (as ASUS's sample) | 0.09 s | 0.03 s | 0.01 s | **0** | 33 s |
+
+- The lights followed Armoury Crate throughout. Windows Settings has no Dynamic Lighting page (no LampArray device).
+- ASUS's forum reports the same symptom (the SDK initialises but `Enumerate(0)` returns no devices with recent
+  Armoury Crate builds); one workaround swaps the AuraSDK files for older ones, which this project will not do
+  (it changes ASUS's installation): https://rog-forum.asus.com/t5/asus-software/aurasdk-does-no-longer-detect-all-devices/td-p/1037905
+- Also learned: `ReleaseControl(0)` takes about 30 s on this PC, and `Enumerate(0)` can take close to a minute in
+  the multithreaded apartment, so the 20 s limits in `ComAuraSdk` are too short for this service.
+
+Options if the work resumes (each needs the owner's decision): a fixed Aura SDK from an ASUS update; ASUS's Aura
+Game SDK REST server (installed and listening on 127.0.0.1:27339; not yet researched beyond that); Windows Dynamic
+Lighting if ASUS ships it for this board (BIOS / Armoury Crate); or direct USB HID with Armoury Crate's
+LightingService stopped (as OpenRGB does), which the owner has not approved.
+
 ## Open questions
 
 - Answers to the "not verified" list, settled in the first hardware session with the user (procedure in

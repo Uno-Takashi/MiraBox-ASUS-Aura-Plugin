@@ -54,11 +54,11 @@ always brings back Armoury Crate's profile (the plugin saves nothing to the hard
 
 | Step | Date | Result |
 |---|---|---|
-| doctor | | |
-| A1 list | | |
-| A2 one device | | |
-| A3 crash without release | | |
-| A3b proper exit without release | | |
-| A4 Armoury Crate while held | | |
-| A5 effects (fps, write ms, CPU) | | |
-| B plugin | | |
+| doctor | 2026-12-22 | ready: SDK 3.8.1.0 registered, LightingService running, binding loads, layout matches; dry runs as expected |
+| A1 list | 2026-12-22 | `SwitchMode` returned at once; `Enumerate(0)` exceeded the 20 s limit (exit 4 after about 74 s); the lights did not change. A diagnostic script (gate calls only, no colour) found `Enumerate(0)` returns **0 devices** in both COM apartments (53 s multithreaded, 0.01 s single-threaded) and `ReleaseControl(0)` takes about 30 s. See [feasibility.md](feasibility.md#first-hardware-session-2026-12-22). |
+| A2 one device | 2026-12-22 | not run: no device listed |
+| A3 crash without release | 2026-12-22 | not run |
+| A3b proper exit without release | 2026-12-22 | not run |
+| A4 Armoury Crate while held | 2026-12-22 | not run |
+| A5 effects (fps, write ms, CPU) | 2026-12-22 | not run |
+| B plugin | 2026-12-22 | not run; the plugin is on hold until the SDK lists devices (or another interface is chosen) |
