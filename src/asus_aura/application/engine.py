@@ -227,27 +227,25 @@ class LightingEngine:
         return True
 
     def release(self, on_result: ResultCallback | None = None) -> None:
-        """Hand the lights back to Armoury Crate (`ReleaseControl`); changes not yet written are dropped."""
+        """Hand the lights back to Armoury Crate (`ReleaseControl`); changes not yet written are dropped.
+
+        Always through the worker and the SDK, even when nothing seems held: an adapter may still owe a hand-back
+        queued behind a call that timed out (a slow SwitchMode), and this waits for it."""
         with self._lock:
-            idle = self._view.control != Control.HELD and not self._running
-            if not idle:
-                self._work.release = True
-                self._work.acquire = False
-                if on_result is not None:
-                    self._work.released.append(on_result)
-            start = not idle and self._claim()
-        if idle:
+            self._work.release = True
+            self._work.acquire = False
             if on_result is not None:
-                on_result(True)
-            return
+                self._work.released.append(on_result)
+            start = self._claim()
         if start:
             self._run(self._loop)
 
     def close(self, timeout: float = 3.0) -> bool:
-        """Hand control back before the process ends; True when nothing is held any more (within `timeout`)."""
+        """Hand control back before the process ends; True when it was handed back within `timeout`."""
         done = threading.Event()
-        self.release(lambda ok: done.set())
-        return done.wait(timeout)
+        outcome: list[bool] = []
+        self.release(lambda ok: (outcome.append(ok), done.set()))
+        return done.wait(timeout) and outcome == [True]
 
     # --- the worker -----------------------------------------------------------------------------------------
     def _claim(self) -> bool:
@@ -388,14 +386,14 @@ class LightingEngine:
             self._applied.clear()
             self._view = replace(self._view, control=Control.RELEASED, pending=frozenset(), error=None, busy=False)
         error = None
-        if held:
-            try:
-                self.sdk.release()
+        try:
+            self.sdk.release()  # also when not held: it waits for a hand-back the adapter still owes
+            if held:
                 self._log.info("handed the Aura lighting back to Armoury Crate")
-            except Exception as e:
-                error = f"releasing: {e}"
-                self._log.error(error)
-                self._update(lambda v: replace(v, error=error))
+        except Exception as e:
+            error = f"releasing: {e}"
+            self._log.error(error)
+            self._update(lambda v: replace(v, error=error))
         self._publish()
         view = self.view()
         for callback in released:

@@ -282,3 +282,26 @@ def test_taking_the_lock_once_per_hold():
         sdk.acquire()  # tries again while still holding the lock: not taken twice
     assert lock.threads.count("aura-sdk") == 1
     sdk.release()
+
+
+def test_the_hand_back_waits_behind_a_call_that_timed_out():
+    """A SwitchMode that outlasts its timeout keeps the worker busy; release() queues behind it and still sends
+    ReleaseControl once SwitchMode returns."""
+    log, gate_open = [], threading.Event()
+    api = fake_api(DESK, log)
+
+    class Slow:
+        @staticmethod
+        def create_sdk():
+            sdk = api.create_sdk()
+            object.__getattribute__(sdk, "_attrs")["SwitchMode"] = lambda: (gate_open.wait(5), log.append("done"))
+            return sdk
+
+    sdk = ComAuraSdk(load_api=lambda: Slow(), list_timeout=0.05)
+    with pytest.raises(ControlFailed, match="did not answer"):
+        sdk.acquire()
+    threading.Timer(0.03, gate_open.set).start()
+    sdk.list_timeout = 2.0
+    sdk.release()
+    release_control = ("sdk", "call", "ReleaseControl", 0)
+    assert log[-1] == release_control and log.index("done") < log.index(release_control)

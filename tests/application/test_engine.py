@@ -226,12 +226,14 @@ def test_release_hands_control_back_and_drops_what_was_not_written():
     assert got == [True] and dropped == [False] and views and "handed the Aura lighting back" in log.text("info")
 
 
-def test_release_when_nothing_is_held_answers_at_once():
+def test_release_when_nothing_seems_held_still_asks_the_sdk():
+    """An adapter may still owe a hand-back queued behind a call that timed out: release() waits for it."""
     engine, sdk, runner, _ = make()
     got, done = results()
     engine.release(done)
     engine.release()
-    assert got == [True] and runner.jobs == [] and sdk.calls == []
+    runner.run()
+    assert got == [True] and sdk.calls == ["release"] and engine.view().control == Control.RELEASED
 
 
 def test_a_failing_release_is_reported():
@@ -358,7 +360,7 @@ def test_a_release_before_control_was_taken_takes_nothing():
     engine.change("", lambda look: RED, done)
     engine.release()
     runner.run()
-    assert sdk.calls == [] and got == [False] and engine.view().control == Control.RELEASED
+    assert sdk.calls == ["release"] and got == [False] and engine.view().control == Control.RELEASED
 
 
 def test_an_unchanged_availability_is_not_published_again():
@@ -542,3 +544,14 @@ def test_a_first_change_for_one_device_leaves_the_others_alone():
     engine.change(BOARD.id, lambda look: RED)  # before listing: the target is checked after
     runner.run()
     assert sdk.writes() == [frame(RED, 8)] and sdk.writes(STRIP.id) == []
+
+
+def test_close_after_a_failure_still_hands_back_and_reports_how_it_went():
+    engine, sdk, runner, _ = make(runner=run_now)
+    sdk.fail["acquire"] = ControlFailed("SwitchMode timed out")
+    engine.change("", lambda look: RED)
+    assert engine.view().control == Control.FAILED
+    sdk.calls.clear()
+    assert engine.close(timeout=1) and sdk.calls == ["release"]  # asked again, although nothing seems held
+    sdk.fail["release"] = ControlFailed("still stuck")
+    assert not engine.close(timeout=1)

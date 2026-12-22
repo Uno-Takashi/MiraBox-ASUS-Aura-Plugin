@@ -79,6 +79,6 @@ def main(argv: Sequence[str] | None = None, startup_delay: float = 1.0) -> None:
         plugin = build_plugin(args.port, args.pluginUUID, args.registerEvent, engine)
         plugin.stopped.wait()  # set by the runtime however the connection ends, even before this line runs
     finally:
-        if not engine.close(timeout=5.0):
+        if not engine.close(timeout=30.0):  # longer than the SDK adapter waits behind a stuck call (20 s)
             Logger.error("could not hand the lights back to Armoury Crate in time")
     Logger.info("plugin stopped")
