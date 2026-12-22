@@ -66,6 +66,12 @@ def hsv(hue: float, saturation: float, value: float) -> Rgb:
 
 def to_hsv(c: Rgb) -> tuple[int, int, int]:
     """RGB to (hue 0..359, saturation 0..100, value 0..100), rounded."""
+    hue, saturation, value = to_hsv_exact(c)
+    return round(hue) % 360, round(saturation), round(value)
+
+
+def to_hsv_exact(c: Rgb) -> tuple[float, float, float]:
+    """RGB to (hue 0 <= h < 360, saturation 0..100, value 0..100), unrounded (so a colour survives the round trip)."""
     r, g, b = c.r / 255, c.g / 255, c.b / 255
     hi, lo = max(r, g, b), min(r, g, b)
     delta = hi - lo
@@ -77,8 +83,8 @@ def to_hsv(c: Rgb) -> tuple[int, int, int]:
         hue = 60 * ((b - r) / delta + 2)
     else:
         hue = 60 * ((r - g) / delta + 4)
-    saturation = 0 if hi == 0 else delta / hi * 100
-    return round(hue) % 360, round(saturation), round(hi * 100)
+    saturation = 0.0 if hi == 0 else delta / hi * 100
+    return hue % 360, saturation, hi * 100
 
 
 def readable(c: Rgb, minimum: float = 0.45) -> Rgb:

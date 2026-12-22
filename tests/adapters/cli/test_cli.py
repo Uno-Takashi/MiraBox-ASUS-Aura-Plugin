@@ -60,10 +60,11 @@ def test_list_takes_control_and_hands_it_back():
 def test_set_off_and_the_hold():
     sdk = build("1")
     code, out, _, slept = run(["set", "#ff0000", "--brightness", "50", "--hold", "3"], sdk)
-    assert code == 0 and out.startswith("#FF0000 at 50 %") and slept == [3.0]
+    assert code == 0 and out.startswith("#800000 (#FF0000 at 50 %)") and slept == [3.0]
     assert sdk.sim_devices[0].colors == [ARMOURY_CRATE_COLOR] * 8  # released at the end: Armoury Crate's again
     code, out, _, _ = run(["set", "#00ff00", "--target", "00010000-aura-mainboard-1", "--json"], sdk)
-    assert json.loads(out)["look"]["color"] == "#00FF00" and len(json.loads(out)["devices"]) == 1
+    look = json.loads(out)["look"]
+    assert look["color"] == look["shown"] == "#00FF00" and len(json.loads(out)["devices"]) == 1
     code, out, _, _ = run(["off"], sdk)
     assert code == 0 and out.startswith("off:")
 

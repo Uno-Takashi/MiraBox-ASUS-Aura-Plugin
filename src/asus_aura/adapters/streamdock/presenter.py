@@ -143,10 +143,10 @@ def hue_knob(view: EngineView, target: str, theme_setting: object = None) -> Kno
     if not look.on:
         return _with(p, value="OFF", caption="LIGHTS OFF")
     if look.effect == Effect.RAINBOW:
-        return _with(p, value=str(look.hue), caption="RAINBOW")
+        return _with(p, value=str(round(look.hue) % 360), caption="RAINBOW")
     if look.saturation == 0:
         return _with(p, value="WHITE")
-    return _with(p, value=str(look.hue), caption="HUE")
+    return _with(p, value=str(round(look.hue) % 360), caption="HUE")
 
 
 def effect_dial(view: EngineView, target: str, browsed: Effect | None, theme_setting: object = None) -> KnobPicture:

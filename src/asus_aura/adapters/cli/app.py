@@ -35,7 +35,7 @@ from ...application.ports import AuraSdk
 from ...application.session import AuraSession
 from ...application.use_cases import summaries
 from ...domain.availability import Availability
-from ...domain.colors import WHITE, parse_hex
+from ...domain.colors import BLACK, WHITE, hsv, parse_hex
 from ...domain.devices import ALL, AuraDevice
 from ...domain.errors import (
     AuraError,
@@ -209,15 +209,20 @@ def _show(ctx: Context, args: argparse.Namespace, look: Look) -> int:
     if args.json:
         ctx.say(json.dumps({"devices": devices_json(shown), "look": _look_json(look)}, indent=2))
     else:
-        what = f"{look.color.hex} at {look.brightness} %" if look.on else "off"
+        what = f"{_shown(look)} ({look.color.hex} at {look.brightness} %)" if look.on else "off"
         ctx.say(f"{what}: {', '.join(d.name for d in shown)}")
     ctx.hold(args.hold)
     return 0
 
 
+def _shown(look: Look) -> str:
+    """The colour the LEDs show (a static look): the colour at its brightness."""
+    return hsv(look.hue, look.saturation, look.brightness).hex if look.on else BLACK.hex
+
+
 def _look_json(look: Look) -> dict[str, Any]:
-    return {"on": look.on, "color": look.color.hex, "brightness": look.brightness, "effect": look.effect.value,
-            "speed": look.speed.value}  # fmt: skip
+    return {"on": look.on, "shown": _shown(look), "color": look.color.hex, "brightness": look.brightness,
+            "effect": look.effect.value, "speed": look.speed.value}  # fmt: skip
 
 
 def cmd_set(ctx: Context, args: argparse.Namespace) -> int:

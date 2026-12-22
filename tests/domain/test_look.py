@@ -1,6 +1,6 @@
 import pytest
 
-from asus_aura.domain.colors import Rgb
+from asus_aura.domain.colors import Rgb, hsv, parse_hex
 from asus_aura.domain.errors import InvalidValue
 from asus_aura.domain.look import (
     DEFAULT_LOOK,
@@ -70,7 +70,12 @@ def test_effects_wrap_and_presets():
     assert with_effect(DEFAULT_LOOK, Effect.RAINBOW, Speed.FAST).speed == Speed.FAST
     assert Look(effect=Effect.RAINBOW).animated and not Look(on=False, effect=Effect.RAINBOW).animated
     p = preset(Rgb(0x80, 0, 0x80), Effect.BREATHING, 40, Speed.SLOW)
-    assert (p.hue, p.saturation, p.brightness, p.effect, p.speed) == (300, 100, 40, Effect.BREATHING, Speed.SLOW)
+    assert (p.hue, p.saturation, p.brightness, p.effect, p.speed) == (300, 100, 20, Effect.BREATHING, Speed.SLOW)
+    for text in ("#b44dff", "#123456", "#ff8000", "#ffffff"):  # the LEDs show the colour as given
+        look = preset(parse_hex(text))
+        shown, given = hsv(look.hue, look.saturation, look.brightness), parse_hex(text)
+        assert max(abs(shown.r - given.r), abs(shown.g - given.g), abs(shown.b - given.b)) <= 2
+    assert preset(parse_hex("#b44dff")).color.hex == "#B44DFF"
     assert with_color(toggled(DEFAULT_LOOK), Rgb(0, 255, 0)).on
 
 

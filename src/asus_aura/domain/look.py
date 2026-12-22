@@ -1,8 +1,8 @@
 """What the lights should show (`Look`) and how keys and knobs change it.
 
 A look is the plugin's own: the SDK cannot tell what Armoury Crate showed before. The colour is kept as hue and
-saturation (taken at full intensity), and `brightness` sets the level, so turning the brightness never changes the
-colour. White is saturation 0.
+saturation (taken at full intensity, unrounded, so "#b44dff" comes back as "#b44dff"), and `brightness` sets the
+level, so turning the brightness never changes the colour. White is saturation 0.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from .colors import Rgb, hsv, to_hsv
+from .colors import Rgb, hsv, to_hsv_exact
 from .errors import InvalidValue
 
 
@@ -44,14 +44,14 @@ DEFAULT_HUE_STEP = 10
 @dataclass(frozen=True)
 class Look:
     on: bool = True
-    hue: int = 0  # 0..359 degrees
-    saturation: int = 0  # 0..100; 0 is white
+    hue: float = 0  # degrees, 0 <= hue < 360
+    saturation: float = 0  # 0..100; 0 is white
     brightness: int = 100  # 0..100
     effect: Effect = Effect.STATIC
     speed: Speed = Speed.NORMAL
 
     def __post_init__(self) -> None:
-        if not 0 <= self.hue <= 359:
+        if not 0 <= self.hue < 360:
             raise InvalidValue(f"hue {self.hue} is not 0..359")
         if not 0 <= self.saturation <= 100:
             raise InvalidValue(f"saturation {self.saturation} is not 0..100")
@@ -116,12 +116,15 @@ def with_effect(look: Look, effect: Effect, speed: Speed | None = None) -> Look:
 
 def with_color(look: Look, color: Rgb) -> Look:
     """The hue and saturation of `color` (its intensity is left to the brightness)."""
-    hue, saturation, _ = to_hsv(color)
+    hue, saturation, _ = to_hsv_exact(color)
     return replace(look, hue=hue, saturation=saturation, on=True)
 
 
 def preset(color: Rgb, effect: Effect = Effect.STATIC, brightness: int = 100, speed: Speed = Speed.NORMAL) -> Look:
-    return with_color(Look(brightness=brightness, effect=effect, speed=speed), color)
+    """The look of a colour as given: its own intensity goes into the brightness ("#123456" at 100 % is a dark blue,
+    brightness 34), so the LEDs show that colour."""
+    _, _, value = to_hsv_exact(color)
+    return with_color(Look(brightness=round(brightness * value / 100), effect=effect, speed=speed), color)
 
 
 # --- settings ---------------------------------------------------------------------------------------------

@@ -52,7 +52,8 @@ def main() -> int:
             print(result.stderr, file=sys.stderr)
     if not failed:
         assert [d["label"] for d in json.loads(checks[1][1].stdout)] == ["MAINBOARD", "LED STRIP"]
-        assert json.loads(checks[2][1].stdout)["look"]["color"] == "#B44DFF"
+        look = json.loads(checks[2][1].stdout)["look"]
+        assert (look["color"], look["brightness"]) == ("#B44DFF", 60), look
         assert json.loads(checks[4][1].stdout)["frames"] >= 2
         assert "IAuraSdk2.SwitchMode()" in checks[6][1].stdout and "ReleaseControl(0)" in checks[6][1].stdout
         doctor = json.loads(checks[7][1].stdout)

@@ -147,7 +147,8 @@ def declared_layout() -> Layout:
         for cls in reversed(iface.__mro__):
             for m in cls.__dict__.get("_methods_", []) if cls not in (IDispatch, IUnknown) else []:
                 kind = next((k for k in ("propget", "propput") if k in m.idlflags), "func")
-                members.append((m.name, kind))
+                name = m.name.removeprefix({"propget": "_get_", "propput": "_set_"}.get(kind, ""))  # comtypes' prefix
+                members.append((name, kind))
         out[iface.__name__] = members
     return out
 
