@@ -354,7 +354,8 @@ class LightingEngine:
                     continue
                 self.sdk.write(d, colors)
                 self._frames[d.id] = colors
-                self._applied[d.id] = self._clock.now()  # from the end of the write, as the adapters measure
+                # From the end of the write: stricter than the adapters, which measure from the start of each write.
+                self._applied[d.id] = self._clock.now()
         except Exception as e:
             self._fail(f"writing: {e}")
             return 0.0

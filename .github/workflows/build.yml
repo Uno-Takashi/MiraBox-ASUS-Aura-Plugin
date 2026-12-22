@@ -5,7 +5,7 @@ name: Build
 # - the MiraBox Stream Dock plugin zip, with AsusAura.exe
 # - the command line zip, with asus-aura.exe
 # No macOS or Linux binaries: ASUS has no Aura SDK there, and MiraBox Stream Dock has no Linux version.
-# Called by ci.yml (every push) and release.yml (tags).
+# Called by ci.yml (pushes to main, pull requests, manual runs) and release.yml (tags).
 on:
   workflow_call:
     inputs:

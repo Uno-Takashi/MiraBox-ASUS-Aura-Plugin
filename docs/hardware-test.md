@@ -38,7 +38,8 @@ always brings back Armoury Crate's profile (the plugin saves nothing to the hard
 1. Quit MiraBox Stream Dock completely (tray icon, Exit). Unzip `com.unotakashi.asusaura.sdPlugin.zip` into
    `%APPDATA%\HotSpot\StreamDock\plugins\`. Start Stream Dock.
 2. Place Lighting On / Off, Lighting Preset (`#b44dff`), Lighting Effect, Back to Armoury Crate on keys, and the three
-   knobs on an N4 Pro. Expected before any press: keys `RELEASED`, knobs `--` / `RELEASED`.
+   knobs on an N4 Pro. Expected before any press: Lighting On / Off, Lighting Effect and Back to Armoury Crate show
+   `RELEASED` (the last one dimmed), Lighting Preset shows its caption (`#B44DFF`), knobs show `--` / `RELEASED`.
 3. Turn the brightness knob: the plugin takes control (as in part A step 1), the knob shows the value at once with a
    dot, then without it.
 4. Press the preset, step through the effects with the effect key, browse and press the effect knob, turn the

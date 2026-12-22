@@ -27,8 +27,8 @@ uv run python scripts/screenshots.py        # regenerate docs/images
 Building (on Windows): `uv run pyinstaller --noconfirm main.spec` (then `scripts/exe_smoke.py` and
 `scripts/package.py plugin`) and `uv run pyinstaller --noconfirm cli.spec` (then `scripts/cli_smoke.py` and
 `scripts/package.py cli`); before packaging, `scripts/licenses.py` writes the full licence texts of what the binaries
-bundle. CI runs the checks (`.github/workflows/test.yml`) and builds on `windows-latest` (`build.yml`) on every push; a
-`v*` tag runs both again and then publishes a release (`release.yml`). Environment: `.devcontainer/` (simulator only).
+bundle. CI (`ci.yml`, on pushes to `main`, pull requests and manual runs) runs the checks (`test.yml`) and builds on
+`windows-latest` (`build.yml`); a `v*` tag runs both again and then publishes a release (`release.yml`). Environment: `.devcontainer/` (simulator only).
 Maintenance: `.claude/skills/maintenance/SKILL.md`; releases: `.claude/skills/release/SKILL.md`.
 
 ## Layers (Clean Architecture)
