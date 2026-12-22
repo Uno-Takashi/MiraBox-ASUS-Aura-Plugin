@@ -22,7 +22,8 @@ same change (with a source, simulator support, tests and a try on real hardware 
   registered with ThreadingModel "Both"; it talks to LightingService. Nothing is redistributed: the plugin calls the
   SDK Armoury Crate installed.
 - One worker thread owns every COM object (`aura-sdk`, multithreaded apartment, `adapters/aura/com.py`). Timeouts:
-  20 s for taking control and listing, 5 s for a write or the hand-back.
+  5 s for a write; 20 s for taking control, listing and the hand-back (which waits behind a call still running,
+  so a SwitchMode that outlasted its timeout is still handed back).
 - One program at a time: before creating the class, the SDK worker takes a named mutex in the logon session
   (`Local\com.unotakashi.asusaura.control`, `adapters/aura/windows_lock.py`) and gives it back after
   `ReleaseControl`. While the Stream Dock plugin or one `asus-aura` run holds it, the other is refused with
