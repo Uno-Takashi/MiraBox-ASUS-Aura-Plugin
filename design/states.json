@@ -1,0 +1,46 @@
+{
+  "description": "States and themes for svg-tools.mjs mockup (control-bar layouts A-D, 176x112). The colour themes use one sample lighting colour (violet #b44dff) so the columns can be compared; the real renderer takes the current lighting colour. Flags: solid / rainbow / hollow / cross pick the swatch, pending adds a marker. detail is the colour code, shown only by layout D and only while the plugin sets a colour. Pixel values: level140 (layout A bar, 0-140), level126 (layout B bar, 0-126), arc (layout C gauge, 0-141.4), tileY/tileH (layout D meter, 72 px tall).",
+  "themes": {
+    "mono": {
+      "bg": "#000000", "fg": "#ffffff", "dim": "#3c3c3c", "accent": "#ffffff", "value": "#ffffff",
+      "lit": "#ffffff", "bar": "#ffffff", "spectrum": "#ffffff",
+      "normal": "#ffffff", "released": "#ffffff", "critical": "#ffffff", "error": "#ffffff", "pending": "#ffffff",
+      "offline": "#5a5a5a", "faded": "#5a5a5a"
+    },
+    "rgb": {
+      "bg": "#000000", "fg": "#ffffff", "dim": "#2e1f3d", "accent": "#b44dff", "value": "#b44dff",
+      "lit": "#b44dff", "bar": "#b44dff", "spectrum": "url(#rb)",
+      "normal": "#b44dff", "released": "#9ca3af", "critical": "#ef4444", "error": "#f5a623", "pending": "#b44dff",
+      "offline": "#5a5a5a", "faded": "#5a5a5a"
+    },
+    "status": {
+      "bg": "#000000", "fg": "#ffffff", "dim": "#3c3c3c", "accent": "#60a5fa", "value": "#ffffff",
+      "lit": "#b44dff", "bar": "#ffffff", "spectrum": "url(#rb)",
+      "normal": "#ffffff", "released": "#2dd4bf", "critical": "#ef4444", "error": "#f5a623", "pending": "#60a5fa",
+      "offline": "#5a5a5a", "faded": "#5a5a5a"
+    }
+  },
+  "states": [
+    { "name": "on", "tone": "normal", "flags": { "solid": true },
+      "values": { "label": "MAINBOARD", "value": "80", "unit": "%", "caption": "STATIC", "detail": "#B44DFF",
+                  "level140": 112, "level126": 100.8, "arc": 113.1, "tileY": 34.4, "tileH": 57.6 } },
+    { "name": "off", "tone": "normal", "flags": { "hollow": true },
+      "values": { "label": "MAINBOARD", "value": "OFF", "unit": "", "caption": "LIGHTS OFF", "detail": "",
+                  "level140": 0, "level126": 0, "arc": 0, "tileY": 92, "tileH": 0 } },
+    { "name": "effect", "tone": "normal", "flags": { "rainbow": true },
+      "values": { "label": "MAINBOARD", "value": "60", "unit": "%", "caption": "RAINBOW", "detail": "",
+                  "level140": 84, "level126": 75.6, "arc": 84.8, "tileY": 48.8, "tileH": 43.2 } },
+    { "name": "pending", "tone": "pending", "flags": { "solid": true, "pending": true },
+      "values": { "label": "MAINBOARD", "value": "85", "unit": "%", "caption": "STATIC", "detail": "#B44DFF",
+                  "level140": 119, "level126": 107.1, "arc": 120.2, "tileY": 30.8, "tileH": 61.2 } },
+    { "name": "released", "tone": "released", "valueTone": "faded", "flags": { "hollow": true },
+      "values": { "label": "MAINBOARD", "value": "--", "unit": "", "caption": "RELEASED", "detail": "",
+                  "level140": 0, "level126": 0, "arc": 0, "tileY": 92, "tileH": 0 } },
+    { "name": "unavailable", "tone": "critical", "valueTone": "faded", "flags": { "cross": true },
+      "values": { "label": "MAINBOARD", "value": "--", "unit": "", "caption": "UNAVAILABLE", "detail": "",
+                  "level140": 0, "level126": 0, "arc": 0, "tileY": 92, "tileH": 0 } },
+    { "name": "setup", "tone": "error", "valueTone": "faded", "flags": { "hollow": true },
+      "values": { "label": "LIGHTING", "value": "--", "unit": "", "caption": "SET UP", "detail": "",
+                  "level140": 0, "level126": 0, "arc": 0, "tileY": 92, "tileH": 0 } }
+  ]
+}

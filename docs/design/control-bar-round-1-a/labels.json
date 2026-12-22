@@ -1,0 +1,86 @@
+[
+  {
+    "label": "A",
+    "file": "design/knob/mockups/control-bar-a-s01-on-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/knob/mockups/control-bar-a-s01-on-t2-rgb.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/knob/mockups/control-bar-a-s01-on-t3-status.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/knob/mockups/control-bar-a-s02-off-t1-mono.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/knob/mockups/control-bar-a-s02-off-t2-rgb.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/knob/mockups/control-bar-a-s02-off-t3-status.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/knob/mockups/control-bar-a-s03-effect-t1-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/knob/mockups/control-bar-a-s03-effect-t2-rgb.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/knob/mockups/control-bar-a-s03-effect-t3-status.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/knob/mockups/control-bar-a-s04-pending-t1-mono.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/knob/mockups/control-bar-a-s04-pending-t2-rgb.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/knob/mockups/control-bar-a-s04-pending-t3-status.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/knob/mockups/control-bar-a-s05-released-t1-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/knob/mockups/control-bar-a-s05-released-t2-rgb.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/knob/mockups/control-bar-a-s05-released-t3-status.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/knob/mockups/control-bar-a-s06-unavailable-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/knob/mockups/control-bar-a-s06-unavailable-t2-rgb.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/knob/mockups/control-bar-a-s06-unavailable-t3-status.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/knob/mockups/control-bar-a-s07-setup-t1-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/knob/mockups/control-bar-a-s07-setup-t2-rgb.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/knob/mockups/control-bar-a-s07-setup-t3-status.svg"
+  }
+]

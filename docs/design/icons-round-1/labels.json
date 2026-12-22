@@ -1,0 +1,162 @@
+[
+  {
+    "label": "A",
+    "file": "design/icons/plugin/outline.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/icons/plugin/filled.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/icons/plugin/badge.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/icons/plugin/linedot.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/icons/plugin/led.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/icons/power/outline-on.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/icons/power/filled-on.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/icons/power/badge-on.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/icons/power/linedot-on.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/icons/power/led-on.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/icons/power/outline-off.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/icons/power/filled-off.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/icons/power/badge-off.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/icons/power/linedot-off.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/icons/power/led-off.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/icons/preset/outline.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/icons/preset/filled.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/icons/preset/badge.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/icons/preset/linedot.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/icons/preset/led.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/icons/effect/outline.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/icons/effect/filled.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/icons/effect/badge.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/icons/effect/linedot.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/icons/effect/led.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/icons/release/outline.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/icons/release/filled.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/icons/release/badge.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/icons/release/linedot.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/icons/release/led.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/icons/brightness/outline.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/icons/brightness/filled.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/icons/brightness/badge.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/icons/brightness/linedot.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/icons/brightness/led.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/icons/hue/outline.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/icons/hue/filled.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/icons/hue/badge.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/icons/hue/linedot.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/icons/hue/led.svg"
+  }
+]
