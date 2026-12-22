@@ -555,3 +555,36 @@ def test_close_after_a_failure_still_hands_back_and_reports_how_it_went():
     assert engine.close(timeout=1) and sdk.calls == ["release"]  # asked again, although nothing seems held
     sdk.fail["release"] = ControlFailed("still stuck")
     assert not engine.close(timeout=1)
+
+
+def test_a_stored_effect_never_restarts_by_itself_after_a_release():
+    """Rainbow on every device, Back to Armoury Crate, then the find button: the find takes control and writes
+    nothing; the effect does not come back until a gesture asks for it."""
+    clock = FakeClock()
+    engine, sdk, runner, _ = make(clock=clock)
+    engine.change("", lambda look: Look(effect=Effect.RAINBOW))
+    engine.step()
+    engine.release()
+    engine.step()
+    sdk.calls.clear()
+    engine.find_devices(lambda view: None)
+    assert engine.step() is None  # nothing to animate: no 60 ms rounds
+    assert sdk.calls == ["acquire", "devices"]
+    with engine._lock:
+        assert not engine._has_work()
+
+
+def test_a_change_for_one_device_does_not_animate_another_devices_stored_effect():
+    clock = FakeClock()
+    engine, sdk, runner, _ = make(clock=clock)
+    engine.change(STRIP.id, lambda look: Look(effect=Effect.BREATHING))  # the strip's own look: breathing
+    engine.step()
+    engine.release()
+    engine.step()
+    sdk.calls.clear()
+    engine.change(BOARD.id, lambda look: RED)  # a later hold, for the motherboard only
+    assert engine.step() is None
+    assert [c[1] for c in sdk.calls if isinstance(c, tuple)] == [BOARD.id]
+    clock.t += FRAME_INTERVAL
+    engine.change(STRIP.id, lambda look: look)  # once a gesture names the strip, its effect runs again
+    assert engine.step() == FRAME_INTERVAL and sdk.writes(STRIP.id)

@@ -258,9 +258,14 @@ class LightingEngine:
     def _has_work(self) -> bool:
         w, v = self._work, self._view
         held = v.control == Control.HELD
-        animated = held and any(v.look(d.id).animated for d in v.devices)
+        animated = held and any(self._live(v, d.id) for d in v.devices)
         writes = held and (w.dirty_all or bool(w.dirty))  # without control, a change always asks to take it
         return w.acquire or w.release or w.refresh or writes or bool(w.finds) or animated
+
+    def _live(self, view: EngineView, device_id: str) -> bool:
+        """An effect the plugin shows on this device in this hold (written since control was taken). A stored look
+        never starts animating by itself: not after a find, nor for a device a change did not name."""
+        return view.look(device_id).animated and device_id in self._frames
 
     def _loop(self) -> None:
         try:
@@ -337,13 +342,11 @@ class LightingEngine:
             generation = self._generation
             dirty_all, dirty = self._work.dirty_all, set(self._work.dirty)
             self._work.dirty_all, self._work.dirty = False, set()
-        animated = False
         retry: set[str] = set()
         try:
             for d in v.devices:
                 look = v.look(d.id)
-                animated |= look.animated
-                if not (look.animated or dirty_all or d.id in dirty):
+                if not (self._live(v, d.id) or dirty_all or d.id in dirty):
                     continue
                 now = self._clock.now()  # per device: a slow Apply() of another device must not count as a pause
                 colors = frame(look, d.lights, now - self._started)
@@ -360,6 +363,7 @@ class LightingEngine:
             self._fail(f"writing: {e}")
             return 0.0
         self._finish(generation, retry, v)
+        animated = any(self._live(v, d.id) for d in v.devices)
         return FRAME_INTERVAL if animated or retry else None
 
     def _finish(self, generation: int, retry: set[str], view: EngineView) -> None:
