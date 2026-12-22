@@ -35,6 +35,13 @@ def load_api() -> Any:
     return aura_api
 
 
+def _plain(error: Exception, what: str) -> AuraError:
+    """The error as a fresh AuraError of the same kind, carrying its message only (no traceback, cause or context)."""
+    if isinstance(error, AuraError):
+        return type(error)(str(error))
+    return ControlFailed(f"{what}: {error}")
+
+
 class ComAuraSdk:
     def __init__(
         self,
@@ -73,32 +80,35 @@ class ComAuraSdk:
         except Exception as e:
             self._load_error = SdkUnavailable(f"COM is not available: {e}")
         while True:
-            job, done, box = self._jobs.get()
+            job, what, done, box = self._jobs.get()
             try:
                 if self._load_error is not None:
                     raise self._load_error
                 box.append((True, job()))
             except Exception as e:
-                box.append((False, e))
+                # A message only, built here: the original's traceback holds the job's frames and their COM objects,
+                # which must get their last Release() on this thread, not on the caller's.
+                box.append((False, _plain(e, what)))
+                del e
+            del job
             done.set()
 
     def _call[T](self, job: Callable[[], T], what: str, timeout: float | None = None) -> T:
-        """Run `job` on the worker thread; its exceptions become ControlFailed (AuraErrors pass as they are)."""
+        """Run `job` on the worker thread; its exceptions come back as message-only AuraErrors (ControlFailed for
+        anything but an AuraError), with no traceback that could keep a COM object alive."""
         with self._start_lock:
             if self._thread is None:
                 self._thread = threading.Thread(target=self._work, name="aura-sdk", daemon=True)
                 self._thread.start()
         done, box = threading.Event(), []
-        self._jobs.put((job, done, box))
+        self._jobs.put((job, what, done, box))
         wait = self.timeout if timeout is None else timeout
         if not done.wait(wait):
             raise ControlFailed(f"{what}: the Aura SDK did not answer in {wait:g} s")
-        ok, value = box[0]
+        ok, value = box.pop()
         if ok:
             return value
-        if isinstance(value, AuraError):
-            raise value
-        raise ControlFailed(f"{what}: {value}") from value
+        raise value
 
     @staticmethod
     def _gate(call: str) -> None:

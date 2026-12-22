@@ -305,3 +305,61 @@ def test_the_hand_back_waits_behind_a_call_that_timed_out():
     sdk.release()
     release_control = ("sdk", "call", "ReleaseControl", 0)
     assert log[-1] == release_control and log.index("done") < log.index(release_control)
+
+
+def test_com_objects_are_freed_on_the_worker_even_after_a_failure():
+    import gc
+
+    freed: list[tuple[str, str]] = []
+
+    class Com:
+        def __del__(self):
+            freed.append((type(self).__name__, threading.current_thread().name))
+
+    class Light(Com):
+        Color = 0
+
+    class Lights(Com):
+        Count = 2
+
+        def Item(self, i):
+            return Light()
+
+    class Device(Com):
+        Name, Type, Width, Height = "AURA Mainboard", 0x00010000, 0, 0
+
+        def __init__(self):
+            self.Lights = Lights()
+
+        def Apply(self):
+            raise OSError("Apply failed (fake HRESULT)")
+
+    class Collection(Com):
+        Count = 1
+
+        def Item(self, i):
+            return Device()
+
+    class Sdk(Com):
+        def SwitchMode(self):
+            pass
+
+        def Enumerate(self, t):
+            return Collection()
+
+        def ReleaseControl(self, r):
+            pass
+
+    class Api:
+        create_sdk = Sdk
+
+    sdk = ComAuraSdk(load_api=lambda: Api())
+    sdk.acquire()
+    [board] = sdk.devices()
+    with pytest.raises(ControlFailed, match="Apply failed") as failure:
+        sdk.write(board, [0, 0])
+    assert failure.value.__cause__ is None and failure.value.__context__ is None
+    del failure
+    sdk.release()
+    gc.collect()
+    assert freed and {thread for _, thread in freed} == {"aura-sdk"}
