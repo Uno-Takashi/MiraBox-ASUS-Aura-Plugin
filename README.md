@@ -17,10 +17,12 @@ Armoury Crate keeps running and gets the lighting back whenever you want.
 **Unofficial**: this project is not affiliated with, endorsed by or supported by ASUS or MiraBox. ASUS and Aura are
 named only to say what it works with; no ASUS logo is used.
 
-> **Status: not yet tried on real Aura hardware.** Everything is built and tested against a simulator, the Windows
-> binaries are smoke-tested, and the plugin's interface definitions were checked (read only) against the Aura SDK
-> installed on an ASUS PRIME Z790-P. The first session with real lights follows
-> [docs/hardware-test.md](docs/hardware-test.md).
+> **Status: on hold.** On the development PC (ASUS PRIME Z790-P, Armoury Crate 6.7.6.0, Aura SDK 3.08.01, AURA
+> Service 3.11.08) the Aura SDK takes control but lists **no devices** (`Enumerate(0)` returns an empty collection),
+> so nothing can be lit through it; the lights never changed. ASUS's forum reports the same with recent Armoury
+> Crate versions. Everything else is built and tested against a simulator and the binaries are smoke-tested; see
+> the first hardware session in [docs/hardware-test.md](docs/hardware-test.md#results) and the open options in
+> [docs/feasibility.md](docs/feasibility.md#first-hardware-session-2026-12-22).
 
 ## Actions
 
