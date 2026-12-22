@@ -57,8 +57,8 @@ line archive carries this file, [LICENSE](LICENSE) and **THIRD_PARTY_LICENSES.tx
 texts of everything the binaries bundle, with the exact versions, written at build time by `scripts/licenses.py`
 from the build environment (the licence files of the installed distributions, Python's LICENSE.txt, PyInstaller's
 COPYING.txt) and, for what that environment does not carry (the libraries linked into Python, the terms of the
-Visual C++ run-time), from the upstream texts in `packaging/licenses/`. The same THIRD_PARTY_LICENSES.txt is
-attached to every GitHub release. Each entry says where the sources of that part are. To use other versions of these
+Visual C++ run-time), from the upstream texts in `packaging/licenses/`. Each entry says where the sources of that
+part are. To use other versions of these
 libraries, build the binaries yourself from this repository (see docs/development.md, "Building"). The binaries
 leave out the Universal C run-time, which ships with Windows 10 and later.
 

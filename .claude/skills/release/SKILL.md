@@ -99,8 +99,9 @@ Watch the run until it ends (`gh run watch <id> --exit-status`, run in the backg
 1. `gh release view <T> --json name,isDraft,isPrerelease,assets` lists exactly:
    - `com.unotakashi.asusaura.sdPlugin.zip`
    - `asus-aura-<V>-windows-x86_64.zip`
-   - `THIRD_PARTY_LICENSES.txt`
    - `SHA256SUMS.txt`
+
+   (The full licence texts travel inside both zips only, like the sibling plugins.)
 2. Download into a new empty directory and check: `gh release download <T> --dir <empty dir>`, then
    `sha256sum -c SHA256SUMS.txt` there, and `gh attestation verify <file> --repo <owner>/<repo>` for both zips.
 3. Look inside the plugin zip (Python `zipfile`, `unzip` may be missing): `manifest.json` says `"Version": "<V>"`,

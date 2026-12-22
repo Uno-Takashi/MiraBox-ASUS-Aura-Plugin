@@ -45,7 +45,6 @@ jobs:
           subject-path: |
             dist/com.unotakashi.asusaura.sdPlugin.zip
             dist/asus-aura-*-windows-x86_64.zip
-            dist/THIRD_PARTY_LICENSES.txt
       - name: Release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -59,8 +58,10 @@ jobs:
           |---|---|
           | `com.unotakashi.asusaura.sdPlugin.zip` | the MiraBox Stream Dock plugin for Windows (unzip into Stream Dock's plugins folder with Stream Dock closed) |
           | `asus-aura-*-windows-x86_64.zip` | the command line on Windows |
-          | `THIRD_PARTY_LICENSES.txt` | the full licence texts of everything the binaries bundle (also inside both zips) |
           | `SHA256SUMS.txt` | checksums |
+
+          Both zips carry LICENSE, THIRD_PARTY_NOTICES.md and THIRD_PARTY_LICENSES.txt (the full licence texts of
+          everything the binaries bundle).
 
           Windows only: the plugin and the command line drive ASUS's Aura SDK, which Armoury Crate installs. There is
           no macOS plugin binary (ASUS has no Aura SDK on macOS) and no macOS or Linux command line.

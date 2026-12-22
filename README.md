@@ -87,8 +87,10 @@ Every [release](https://github.com/Uno-Takashi/MiraBox-ASUS-Aura-Plugin/releases
 |---|---|
 | `com.unotakashi.asusaura.sdPlugin.zip` | the MiraBox Stream Dock plugin (Windows) |
 | `asus-aura-<version>-windows-x86_64.zip` | the [command line](#command-line) |
-| `THIRD_PARTY_LICENSES.txt` | the full licence texts of what the binaries bundle (also inside both zips) |
 | `SHA256SUMS.txt` | checksums of the files above |
+
+Both zips carry `LICENSE`, `THIRD_PARTY_NOTICES.md` and `THIRD_PARTY_LICENSES.txt`, the full licence texts of
+everything the binaries bundle.
 
 The builds are made by [GitHub Actions](.github/workflows/build.yml) from the tagged commit, with build provenance
 attestations (`gh attestation verify <file> --repo Uno-Takashi/MiraBox-ASUS-Aura-Plugin`).

@@ -80,7 +80,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          sha256sum com.unotakashi.asusaura.sdPlugin.zip asus-aura-*-windows-x86_64.zip THIRD_PARTY_LICENSES.txt > SHA256SUMS.txt
+          sha256sum com.unotakashi.asusaura.sdPlugin.zip asus-aura-*-windows-x86_64.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
@@ -88,6 +88,5 @@ jobs:
           path: |
             dist/com.unotakashi.asusaura.sdPlugin.zip
             dist/asus-aura-*-windows-x86_64.zip
-            dist/THIRD_PARTY_LICENSES.txt
             dist/SHA256SUMS.txt
           if-no-files-found: error

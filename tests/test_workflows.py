@@ -71,8 +71,10 @@ def test_the_build_writes_and_ships_the_full_licence_texts():
     assert binaries.count("--licenses dist/THIRD_PARTY_LICENSES.txt") == 1
     assert "scripts/package.py plugin --exe dist/AsusAura.exe" in package
     assert package.count("--licenses dist/THIRD_PARTY_LICENSES.txt") == 1
-    for job_text in (binaries, package):  # uploaded with the files (a line of the upload's path list)
-        assert re.search(r"^ +dist/THIRD_PARTY_LICENSES\.txt$", job_text, re.M)
+    # handed from the Windows build to the package job (a line of the upload's path list), and shipped only inside
+    # the archives, like the sibling plugins: not a release asset of its own
+    assert re.search(r"^ +dist/THIRD_PARTY_LICENSES\.txt$", binaries, re.M)
+    assert not re.search(r"^ +dist/THIRD_PARTY_LICENSES\.txt$", package, re.M)
 
 
 def test_no_source_packages_are_needed_on_windows():
@@ -90,12 +92,10 @@ def test_the_tag_is_checked_against_the_versions_before_anything_is_packaged():
 
 def test_the_release_files_are_checksummed_attested_and_described():
     package, publish = job("build.yml", "package"), job("release.yml", "publish")
-    files = (
-        "com.unotakashi.asusaura.sdPlugin.zip",
-        "asus-aura-*-windows-x86_64.zip",
-        "THIRD_PARTY_LICENSES.txt",
-    )
+    files = ("com.unotakashi.asusaura.sdPlugin.zip", "asus-aura-*-windows-x86_64.zip")
     sums = next(line for line in package.splitlines() if "> SHA256SUMS.txt" in line)
+    assert "THIRD_PARTY_LICENSES.txt" not in sums and "dist/THIRD_PARTY_LICENSES.txt" not in publish
+    assert "| `THIRD_PARTY_LICENSES.txt` |" not in publish  # inside both zips, not attached on its own
     for f in files:
         assert f in sums, f
         assert f"dist/{f}" in package, f  # in the release-files artifact
