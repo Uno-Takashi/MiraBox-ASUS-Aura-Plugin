@@ -29,6 +29,10 @@ class AuraSdk(Protocol):
     def release(self) -> None:
         """`ReleaseControl(0)`: hand the lights back to Armoury Crate."""
 
+    def abandon(self) -> None:
+        """Drop the SDK object without ReleaseControl and end COM, as a program does that ends without handing back
+        (ASUS: control is then released when the program shuts down properly). For the hardware test only."""
+
 
 class Scheduler(Protocol):
     """Repeating callbacks (the plugin's timer)."""

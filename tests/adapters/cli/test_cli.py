@@ -211,3 +211,20 @@ def test_ctrl_c_while_writing_hands_back():
 def test_the_command_line_refuses_while_the_plugin_holds_the_lighting():
     code, _, err, _ = run(["set", "#ff0000"], build("busy"))
     assert code == app.EXIT_CONTROL and "another program" in err
+
+
+def test_no_release_drops_the_sdk_object_without_release_control():
+    sdk = build("1")
+    code, out, _, _ = run(["set", "#0000ff", "--no-release"], sdk)
+    assert code == 0 and sdk.abandoned and gate.RELEASE_CONTROL not in sdk.calls and "was dropped" in out
+
+
+def test_a_failing_abandon_is_reported():
+    sdk = build("1")
+
+    def broken():
+        raise ControlFailed("worker stuck")
+
+    sdk.abandon = broken
+    code, _, err, _ = run(["set", "#0000ff", "--no-release"], sdk)
+    assert code == 0 and "dropping the SDK: worker stuck" in err

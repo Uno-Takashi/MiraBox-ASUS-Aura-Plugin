@@ -97,3 +97,14 @@ def test_the_windows_modules_load_lazily(monkeypatch):
     monkeypatch.setattr(aura, "aura_api", api_module, raising=False)
     assert aura.system_probe("win32")() == READY
     assert com.load_api() is api_module and calls == ["init"]
+
+
+def test_abandon_in_the_other_adapters():
+    UnsupportedSdk("linux").abandon()
+    out = io.StringIO()
+    sdk = DryRunSdk(lambda: READY, out)
+    sdk.abandon()  # nothing created: nothing said
+    assert out.getvalue() == ""
+    sdk.acquire()
+    sdk.abandon()
+    assert "without ReleaseControl" in out.getvalue() and "ReleaseControl(0)" not in out.getvalue()

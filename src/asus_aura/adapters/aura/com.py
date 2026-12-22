@@ -188,6 +188,15 @@ class ComAuraSdk:
                 self._locked = False
                 self._lock.release()
 
+    def _abandon(self) -> None:
+        self._sdk, self._held = None, False  # the last Release() of every COM object, here on the worker
+        self._handles, self._lights, self._applied = {}, {}, {}
+        if self._locked:
+            self._locked = False
+            self._lock.release()
+        self._api.uninitialize_thread()
+        self._load_error = ControlFailed("the SDK object was dropped (asus-aura --no-release)")
+
     # --- the port ---
     def availability(self) -> Availability:
         return self._probe()
@@ -200,6 +209,9 @@ class ComAuraSdk:
 
     def write(self, device: AuraDevice, colors: Sequence[int]) -> None:
         self._call(lambda: self._write(device, colors), f"writing {device.name}")
+
+    def abandon(self) -> None:
+        self._call(self._abandon, "dropping the SDK", self.list_timeout)
 
     def release(self) -> None:
         # as long as a take-over may take: the hand-back waits behind a SwitchMode or Enumerate still running

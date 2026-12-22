@@ -74,6 +74,10 @@ def fake_api(devices: list[tuple[str, int, int]], log: list, fail: dict | None =
                 raise fail["create"]
             return Recorder(log, "sdk", SwitchMode=switch, Enumerate=enumerate_, ReleaseControl=release)
 
+        @staticmethod
+        def uninitialize_thread():
+            log.append(("api", "uninitialize", threading.current_thread().name))
+
     return Api()
 
 
@@ -363,3 +367,22 @@ def test_com_objects_are_freed_on_the_worker_even_after_a_failure():
     sdk.release()
     gc.collect()
     assert freed and {thread for _, thread in freed} == {"aura-sdk"}
+
+
+def test_abandon_drops_everything_on_the_worker_without_release_control():
+    log, lock = [], FakeLock()
+    sdk = make(log, lock=lock)
+    sdk.acquire()
+    sdk.devices()
+    sdk.abandon()
+    assert ("sdk", "call", "ReleaseControl", 0) not in log and log[-1] == ("api", "uninitialize", "aura-sdk")
+    assert not lock.held
+    with pytest.raises(ControlFailed, match="dropped"):
+        sdk.acquire()  # COM has ended on the worker: nothing more
+
+
+def test_abandon_before_anything_was_taken_only_ends_com():
+    log = []
+    sdk = make(log)
+    sdk.abandon()
+    assert log == [("api", "uninitialize", "aura-sdk")]

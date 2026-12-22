@@ -116,3 +116,13 @@ def test_a_failing_hand_back_after_a_failed_take_over_reports_the_first_error():
     sdk.fail["release"] = ControlFailed("busy")
     with pytest.raises(ControlFailed, match="Enumerate failed"):
         AuraSession(sdk).devices()
+
+
+def test_abandon_ends_without_handing_back():
+    sdk = FakeSdk(BOARD)
+    aura = AuraSession(sdk)
+    aura.abandon()  # nothing taken: nothing to drop
+    aura.devices()
+    aura.abandon()
+    aura.release()
+    assert sdk.calls == ["acquire", "devices", "abandon"] and not aura.held

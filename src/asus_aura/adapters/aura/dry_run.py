@@ -56,6 +56,12 @@ class DryRunSdk:
         sample = ", ".join(shown[:3]) + (f" and {len(shown) - 3} more" if len(shown) > 3 else "")
         self._say(f"set IAuraRgbLight.Color on {len(colors)} LEDs of {device.name} ({sample}), then Apply()")
 
+    def abandon(self) -> None:
+        if self._sim.created:
+            self._sim.abandon()
+            self._say("drop the SDK object and end COM without ReleaseControl (ASUS: control is released when the "
+                      "program shuts down properly)")  # fmt: skip
+
     def release(self) -> None:
         if not self._sim.held:
             return

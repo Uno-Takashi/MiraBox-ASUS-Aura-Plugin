@@ -128,6 +128,11 @@ def initialize_thread() -> None:
     comtypes.CoInitializeEx(COINIT_MULTITHREADED)
 
 
+def uninitialize_thread() -> None:
+    """End COM for the calling thread (the SDK worker), after every COM object of it was dropped."""
+    comtypes.CoUninitialize()
+
+
 def create_sdk():
     """Create aura.sdk.1 in process and ask it for IAuraSdk2 (this alone does not take control; SwitchMode does)."""
     return comtypes.CoCreateInstance(CLSID_AURA_SDK, interface=IAuraSdk2, clsctx=CLSCTX_INPROC_SERVER)

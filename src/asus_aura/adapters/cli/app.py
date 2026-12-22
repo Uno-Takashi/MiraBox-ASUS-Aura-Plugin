@@ -13,8 +13,9 @@ Aura SDK through COM (or the simulator with --simulator / ASUS_AURA_SIMULATOR, o
 
 Every command but `doctor` takes control from Armoury Crate (the SDK lists and writes only for the program in
 control) and hands it back when it ends: after `--hold` seconds (Ctrl+C ends the wait early), at once without it.
-`--no-release` ends without calling ReleaseControl (ASUS documents that the SDK then releases control when the
-program ends properly), for the hardware session's test of exactly that.
+`--no-release` ends without calling ReleaseControl: it drops the SDK object and ends COM on the SDK thread, as a
+program does that never hands back (ASUS documents that the SDK then releases control when the program shuts down
+properly), for the hardware session's test of exactly that.
 
 Exit codes: 0 done, 1 unexpected error, 2 usage, 3 the SDK is not available (not installed, LightingService not
 running), 4 control or a write failed, 5 not supported here (not Windows), 6 invalid value, 7 no such device,
@@ -402,9 +403,12 @@ def main(
         return _error(err, "interrupted (control is handed back)", EXIT_INTERRUPTED)
     finally:
         if getattr(args, "no_release", False):
-            session.held = False  # leave it to the SDK (released when the program ends properly)
+            try:
+                session.abandon()  # drop the SDK object, end COM: what ASUS's service does then is the question
+            except AuraError as e:
+                print(f"{PROG}: dropping the SDK: {e}", file=err)
             if not args.dry_run:
-                print("ended without ReleaseControl", file=out)
+                print("ended without ReleaseControl (the SDK object was dropped)", file=out)
         else:
             try:
                 session.release()

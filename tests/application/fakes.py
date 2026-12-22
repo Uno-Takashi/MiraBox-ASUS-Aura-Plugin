@@ -44,6 +44,10 @@ class FakeSdk:
         self.calls.append(("write", device.id, tuple(colors)))
         self._maybe_fail("write")
 
+    def abandon(self) -> None:
+        self.calls.append("abandon")
+        self.held = False
+
     def release(self) -> None:
         self.calls.append("release")
         self._maybe_fail("release")

@@ -60,6 +60,7 @@ class SimulatedAuraSdk:
         self.created = False  # aura.sdk.1 created (ReleaseControl is sent whenever it is)
         self.calls: list[str] = []
         self.color_puts = 0
+        self.abandoned = False  # dropped without ReleaseControl
         self._handles: dict[str, SimulatedDevice] = {}
 
     def _gate(self, call: str) -> None:
@@ -123,6 +124,13 @@ class SimulatedAuraSdk:
         sim.colors = list(colors)
         sim.applies += 1
         sim.last_apply = now
+
+    def abandon(self) -> None:
+        """Dropped without ReleaseControl: the LEDs keep what they show (what ASUS's service then does is what the
+        hardware test finds out)."""
+        self.held = self.created = False
+        self._handles = {}
+        self.abandoned = True
 
     def release(self) -> None:
         if not self.created:

@@ -124,6 +124,14 @@ class AuraSession:
         elapsed = self.clock.now() - start
         return EffectStats(frames, elapsed, total / frames * 1000 if frames else 0.0, longest * 1000)
 
+    def abandon(self) -> None:
+        """End without handing back: drop the SDK object without ReleaseControl (the hardware test's question of
+        what ASUS's service does then)."""
+        if self.held:
+            self.held = False
+            self._devices = None
+            self.sdk.abandon()
+
     def release(self) -> None:
         """Hand the lights back to Armoury Crate (ReleaseControl), if this session took them."""
         if self.held:

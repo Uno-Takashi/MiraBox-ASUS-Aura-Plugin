@@ -30,3 +30,6 @@ class UnsupportedSdk:
 
     def release(self) -> None:
         pass  # nothing was taken
+
+    def abandon(self) -> None:
+        pass

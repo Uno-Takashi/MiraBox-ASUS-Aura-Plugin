@@ -26,7 +26,7 @@ Use the command line from a release zip, or a build from this repository (`dist\
 | 2 | `.\asus-aura.exe set '#ff0000' --target <the motherboard's id> --hold 10` | The motherboard turns red, the other devices keep... whatever `SwitchMode` left; after 10 s Armoury Crate's profile returns. | did only the motherboard change? did the profile return? |
 | 2b | `.\asus-aura.exe set '#00ff00' --hold 10` | Every listed device turns green. | which LEDs changed (onboard, headers, DRAM) |
 | 3 | `.\asus-aura.exe set '#0000ff' --hold 60`, then end it from Task Manager (End task on `asus-aura.exe`) during the hold | What LightingService does when a program holding control dies without releasing. | did Armoury Crate get the lights back by itself, and after how long? If not, run `.\asus-aura.exe release` and record whether that brought it back. |
-| 3b | `.\asus-aura.exe set '#0000ff' --no-release` | The program ends properly without `ReleaseControl` (ASUS says control is then released implicitly). | did the profile return? |
+| 3b | `.\asus-aura.exe set '#0000ff' --no-release` | The program drops the SDK object and ends COM without `ReleaseControl`, then ends properly (ASUS says control is then released implicitly). | did the profile return, and when? |
 | 4 | `.\asus-aura.exe set '#ffffff' --hold 60`, and during the hold change the lighting in Armoury Crate | Who wins: Armoury Crate's change, or the plugin's colour? Does Armoury Crate say something? | the behaviour |
 | 5 | `.\asus-aura.exe effect rainbow --seconds 60`, then `effect breathing --seconds 30` | Smoothness; the printed frames per second, write times and CPU use. | the numbers; any flicker |
 
