@@ -1,0 +1,140 @@
+{
+  "Name": "ASUS Aura Plugin (Unofficial)",
+  "Version": "0.1.0",
+  "Author": "Uno-Takashi",
+  "Description": "Controls the lighting of ASUS Aura devices (motherboard, LED strips, DRAM and more) from keys and knobs through ASUS's Aura SDK: on / off, colour, brightness and effects. Windows with Armoury Crate. Unofficial; not affiliated with ASUS.",
+  "URL": "https://github.com/Uno-Takashi/MiraBox-ASUS-Aura-Plugin",
+  "Icon": "static/img/plugin.png",
+  "Category": "ASUS Aura (Unofficial)",
+  "CategoryIcon": "static/img/category.png",
+  "CodePath": "AsusAura.exe",
+  "CodePathWin": "AsusAura.exe",
+  "SDKVersion": 3,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.unotakashi.asusaura.power",
+      "Name": "Lighting On / Off",
+      "Tooltip": "Press: the lights on or off. The first press takes control from Armoury Crate.",
+      "Icon": "static/img/icon-power.png",
+      "States": [
+        {
+          "Image": "static/img/key-power.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/power.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.preset",
+      "Name": "Lighting Preset",
+      "Tooltip": "Press: show a colour, effect and brightness you choose.",
+      "Icon": "static/img/icon-preset.png",
+      "States": [
+        {
+          "Image": "static/img/key-preset.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/preset.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.effect",
+      "Name": "Lighting Effect",
+      "Tooltip": "Press: the next effect (static, breathing, colour cycle, rainbow).",
+      "Icon": "static/img/icon-effect.png",
+      "States": [
+        {
+          "Image": "static/img/key-effect.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/effect.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.release",
+      "Name": "Back to Armoury Crate",
+      "Tooltip": "Press: hand the lights back to Armoury Crate.",
+      "Icon": "static/img/icon-release.png",
+      "States": [
+        {
+          "Image": "static/img/key-release.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "propertyInspector/release.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.brightness",
+      "Name": "Lighting Brightness (knob)",
+      "Tooltip": "Turn: brightness. Press: on / off.",
+      "Icon": "static/img/icon-brightness.png",
+      "States": [
+        {
+          "Image": "static/img/knob-brightness.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/brightness.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.hue",
+      "Name": "Lighting Colour (knob)",
+      "Tooltip": "Turn: the colour around the colour wheel. Press: white and back.",
+      "Icon": "static/img/icon-hue.png",
+      "States": [
+        {
+          "Image": "static/img/knob-hue.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/hue.html"
+    },
+    {
+      "UUID": "com.unotakashi.asusaura.effect-dial",
+      "Name": "Lighting Effect (knob)",
+      "Tooltip": "Turn: choose an effect. Press: show it.",
+      "Icon": "static/img/icon-effect-dial.png",
+      "States": [
+        {
+          "Image": "static/img/knob-effect-dial.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/effect-dial.html"
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+"""The `AuraSdk` port on Windows: ASUS's Aura SDK, COM class `aura.sdk.1`, as IAuraSdk2.
+
+Every COM call runs on one worker thread of its own (COM is initialised there once, multithreaded apartment; the
+class is registered with ThreadingModel "Both"), so the engine's thread and the plugin's handlers never touch COM
+objects. The interfaces come from `aura_api` (comtypes, static definitions of the six interfaces used), loaded by
+the worker on its first call; `load_api` can be replaced, which is how the tests run this module with fake COM
+objects on any system.
+
+Each call asks the write gate first (`domain.gate`): only the documented members, `Enumerate(0)`, 24-bit colours on
+devices of an allowed type, nothing before `SwitchMode`, and at most one `Apply()` per device every
+`gate.MIN_APPLY_INTERVAL` seconds. `availability` does not use COM at all: it reads the registry and the service
+control manager (`windows_probe`).
+"""
+
+from __future__ import annotations
+
+import queue
+import threading
+import time
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from ...domain import gate
+from ...domain.availability import UNSUPPORTED, Availability
+from ...domain.devices import ALL_TYPES, AuraDevice, RawDevice, identify
+from ...domain.errors import AuraError, ControlFailed, SdkUnavailable
+
+
+def load_api() -> Any:
+    """The comtypes binding (imports comtypes: call it on the worker thread only)."""
+    from . import aura_api
+
+    aura_api.initialize_thread()
+    return aura_api
+
+
+class ComAuraSdk:
+    def __init__(
+        self,
+        load_api: Callable[[], Any] = load_api,
+        probe: Callable[[], Availability] = lambda: UNSUPPORTED,
+        timeout: float = 5.0,
+        list_timeout: float = 20.0,
+        clock: Callable[[], float] = time.monotonic,
+    ):
+        self._load_api = load_api
+        self._probe = probe
+        self.timeout = timeout
+        self.list_timeout = list_timeout  # taking control and listing can take seconds on a busy LightingService
+        self._clock = clock
+        self._jobs: queue.Queue = queue.Queue()
+        self._start_lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+        # worker thread only:
+        self._api: Any = None
+        self._load_error: Exception | None = None
+        self._sdk: Any = None
+        self._handles: dict[str, tuple[Any, Any, int, int]] = {}  # id -> (device, lights, count, type)
+        self._lights: dict[str, list[Any]] = {}
+        self._applied: dict[str, float] = {}
+
+    # --- the worker thread ---
+    def _work(self) -> None:
+        try:
+            self._api = self._load_api()
+        except ImportError as e:
+            self._load_error = SdkUnavailable(f"Aura SDK binding missing: {e}")
+        except Exception as e:
+            self._load_error = SdkUnavailable(f"COM is not available: {e}")
+        while True:
+            job, done, box = self._jobs.get()
+            try:
+                if self._load_error is not None:
+                    raise self._load_error
+                box.append((True, job()))
+            except Exception as e:
+                box.append((False, e))
+            done.set()
+
+    def _call[T](self, job: Callable[[], T], what: str, timeout: float | None = None) -> T:
+        """Run `job` on the worker thread; its exceptions become ControlFailed (AuraErrors pass as they are)."""
+        with self._start_lock:
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._work, name="aura-sdk", daemon=True)
+                self._thread.start()
+        done, box = threading.Event(), []
+        self._jobs.put((job, done, box))
+        wait = self.timeout if timeout is None else timeout
+        if not done.wait(wait):
+            raise ControlFailed(f"{what}: the Aura SDK did not answer in {wait:g} s")
+        ok, value = box[0]
+        if ok:
+            return value
+        if isinstance(value, AuraError):
+            raise value
+        raise ControlFailed(f"{what}: {value}") from value
+
+    @staticmethod
+    def _gate(call: str) -> None:
+        gate.require(gate.call_verdict(call))
+
+    def _acquire(self) -> None:
+        if self._sdk is not None:
+            return
+        self._gate(gate.CREATE)
+        try:
+            sdk = self._api.create_sdk()
+        except Exception as e:
+            raise SdkUnavailable(f"cannot create {gate.SDK_PROGID}: {e}") from e
+        self._gate(gate.SWITCH_MODE)
+        sdk.SwitchMode()
+        self._sdk = sdk
+
+    def _list(self) -> list[AuraDevice]:
+        gate.require(gate.control_verdict(self._sdk is not None, gate.ENUMERATE))
+        gate.require(gate.enumerate_verdict(ALL_TYPES))
+        self._gate(gate.ENUMERATE)
+        collection = self._sdk.Enumerate(ALL_TYPES)
+        self._gate("IAuraSyncDeviceCollection.Count")
+        raws, handles = [], []
+        for i in range(collection.Count):
+            self._gate("IAuraSyncDeviceCollection.Item")
+            device = collection.Item(i)
+            for read in ("Name", "Type", "Width", "Height", "Lights"):
+                self._gate(f"IAuraSyncDevice.{read}")
+            name, device_type = str(device.Name or ""), int(device.Type)
+            width, height, lights = int(device.Width), int(device.Height), device.Lights
+            self._gate("IAuraRgbLightCollection.Count")
+            count = int(lights.Count)
+            raws.append(RawDevice(name, device_type, count, width, height))
+            handles.append((device, lights, count, device_type))
+        kept, _ = identify(raws)  # devices of a type outside the allow-list are left out, never written
+        self._handles = {d.id: handles[d.index] for d in kept}
+        self._lights, self._applied = {}, {}
+        return kept
+
+    def _write(self, device: AuraDevice, colors: Sequence[int]) -> None:
+        gate.require(gate.control_verdict(self._sdk is not None, gate.SET_COLOR))
+        handle = self._handles.get(device.id)
+        if handle is None:
+            raise ControlFailed(f"device {device.id} was not listed")
+        sdk_device, lights, count, device_type = handle
+        gate.require(gate.frame_verdict(device_type, count, colors))
+        now = self._clock()
+        gate.require(gate.apply_verdict(now, self._applied.get(device.id)))
+        items = self._lights.get(device.id)
+        if items is None:
+            self._gate("IAuraRgbLightCollection.Item")
+            items = self._lights[device.id] = [lights.Item(i) for i in range(count)]
+        self._gate(gate.SET_COLOR)
+        for item, value in zip(items, colors, strict=True):
+            item.Color = value
+        self._gate(gate.APPLY)
+        sdk_device.Apply()
+        self._applied[device.id] = now
+
+    def _release(self) -> None:
+        sdk = self._sdk
+        if sdk is None:
+            return
+        gate.require(gate.release_verdict(0))
+        self._gate(gate.RELEASE_CONTROL)
+        try:
+            sdk.ReleaseControl(0)
+        finally:
+            self._sdk = None
+            self._handles, self._lights, self._applied = {}, {}, {}
+
+    # --- the port ---
+    def availability(self) -> Availability:
+        return self._probe()
+
+    def acquire(self) -> None:
+        self._call(self._acquire, "taking control", self.list_timeout)
+
+    def devices(self) -> list[AuraDevice]:
+        return self._call(self._list, "listing the devices", self.list_timeout)
+
+    def write(self, device: AuraDevice, colors: Sequence[int]) -> None:
+        self._call(lambda: self._write(device, colors), f"writing {device.name}")
+
+    def release(self) -> None:
+        self._call(self._release, "releasing control")

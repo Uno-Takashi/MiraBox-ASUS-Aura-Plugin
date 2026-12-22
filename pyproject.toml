@@ -1,0 +1,58 @@
+[project]
+name = "asus-aura-plugin"
+version = "0.1.0"
+description = "MiraBox Stream Dock plugin, command line and Python library for the lighting of ASUS Aura devices through ASUS's Aura SDK (Windows)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "comtypes>=1.4; sys_platform == 'win32'",
+    "pillow>=11",
+    "websocket-client>=1.8",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.10",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "ruff>=0.8",
+    "websockets>=13",
+]
+
+[tool.uv]
+# Do not resolve versions published less than a day ago (a delay against hijacked releases).
+exclude-newer = "1 day"
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "--cov --cov-report=term-missing:skip-covered"
+
+[tool.coverage.run]
+branch = true
+source = ["src/asus_aura"]
+relative_files = true
+# The comtypes interface definitions and the Windows status probes load only on Windows; the live tests in
+# tests/adapters/aura/test_windows_live.py check them there (read only: they create no SDK object), and
+# scripts/exe_smoke.py and scripts/cli_smoke.py check them in the frozen binaries.
+omit = ["src/asus_aura/adapters/aura/aura_api.py", "src/asus_aura/adapters/aura/windows_probe.py"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.$",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Lighting Preset</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="row">
+    <label for="target">Devices</label>
+    <select id="target" data-setting="target" data-default="">
+      <option value="">All Aura devices</option>
+    </select>
+    <button type="button" id="find" title="Find the devices (takes control of the lighting from Armoury Crate)">&#x21bb;</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="row">
+    <label for="color">Colour</label>
+    <input type="color" id="color" data-setting="color" data-default="#ffffff" />
+  </div>
+  <div class="row">
+    <label for="effect">Effect</label>
+    <select id="effect" data-setting="effect" data-default="static">
+      <option value="static">Static</option>
+      <option value="breathing">Breathing</option>
+      <option value="cycle">Colour cycle</option>
+      <option value="rainbow">Rainbow</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="brightness">Brightness</label>
+    <select id="brightness" data-setting="brightness" data-default="100">
+      <option value="100">100 %</option>
+      <option value="90">90 %</option>
+      <option value="80">80 %</option>
+      <option value="70">70 %</option>
+      <option value="60">60 %</option>
+      <option value="50">50 %</option>
+      <option value="40">40 %</option>
+      <option value="30">30 %</option>
+      <option value="20">20 %</option>
+      <option value="10">10 %</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="speed">Speed</label>
+    <select id="speed" data-setting="speed" data-default="normal">
+      <option value="slow">Slow</option>
+      <option value="normal">Normal</option>
+      <option value="fast">Fast</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="name">Caption</label>
+    <input type="text" id="name" data-setting="name" data-default="" maxlength="12" placeholder="the colour code" />
+  </div>
+  <div class="help">
+    <p>Press: show this colour, effect and brightness.</p>
+    <p>The first press or turn takes control of the lighting from Armoury Crate; its own effect pauses until the Back to Armoury Crate key, quitting Stream Dock, or a restart.</p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>
