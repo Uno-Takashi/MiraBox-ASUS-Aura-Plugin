@@ -139,9 +139,10 @@ images, versions) apply here.
 
 Only if a user is at the Windows PC with the Aura lighting: **ask** "Run a short check with your Aura lighting (the
 command line on Windows lists the devices, then hands control back to Armoury Crate)?". From WSL, use the Windows
-Python (`uv.exe run --frozen python cli.py ...`, see docs/development.md). Listing the devices takes control of the
-lighting (Armoury Crate's effect pauses); always hand control back afterwards (`release`) and check with the user
-that the Armoury Crate profile returned. Never set a colour or an effect without the user agreeing to that exact
+Python (`uv.exe run --frozen python cli.py ...`, see docs/development.md). Start with `doctor` (reads only: the SDK
+registration, LightingService and the binding's layout). Listing the devices (`list`) takes control of the lighting
+(Armoury Crate's effect pauses) and hands it back when the command ends; check with the user that the Armoury Crate
+profile returned (if not, `release`). Follow docs/hardware-test.md. Never set a colour or an effect without the user agreeing to that exact
 change, and never leave the lighting held.
 
 ## 8. Release (ask)

@@ -1,7 +1,7 @@
 # Feasibility
 
 Checked on 2026-12-22 for the MiraBox ASUS Aura plugin (unofficial; not affiliated with ASUS or MiraBox).
-Verdict: **Go with limits**, through ASUS's Aura SDK (proposed; waiting for the user's approval).
+Verdict: **Go with limits**, through ASUS's Aura SDK only (approved by the user on 2026-12-22; see "Decisions").
 
 ## Summary
 
@@ -83,7 +83,7 @@ no COM object was created, and no service was touched. Identifiers (device insta
 
 ## Risks and safety rules
 
-- Use only the documented `aura.sdk.1` members listed in [plan.md](plan.md#safety). Never create `asus.aura`
+- Use only the documented `aura.sdk.1` members listed in [plan.md](plan.md#safety) and [protocol.md](protocol.md). Never create `asus.aura`
   (AuraDevelopement), never send HID or WinUSB traffic to 0B05:19AF, never touch SMBus or DRAM directly.
 - Never stop, restart or reconfigure Armoury Crate or its services, and never change Windows Dynamic Lighting
   settings.
@@ -93,23 +93,36 @@ no COM object was created, and no service was touched. Identifiers (device insta
 - Fail soft: if LightingService is not running, the class is missing or a call fails, show "unavailable" and keep
   retrying slowly. Never fall back to another interface on its own.
 
-## Decisions for the user
+## Decisions
 
-1. **Interface**: Aura SDK COM (recommended); Game SDK REST (fallback); OpenRGB (needs an install and stopping
-   LightingService); direct HID (needs stopping LightingService; not recommended).
-2. **Taking control from Armoury Crate**: while the plugin holds control, Armoury Crate's lighting effect is
-   paused. It returns on Release, on exit or after a reboot. Acceptable?
-3. **Stopping or disabling LightingService**: needed only for OpenRGB or direct HID. Recommended: no.
-4. **Installing OpenRGB**: needed only for option 3. Recommended: no.
-5. **Software effects** animated by the plugin (breathing, colour cycle, rainbow): wanted, and which ones?
-6. **Scope**: the motherboard and its headers only (default), or every Aura device the SDK lists ("sync": DRAM
-   and others; ASUS and Kingston DRAM components are installed, but whether such modules are present was not
-   checked).
-7. **Go / go with limits / stop.**
+The user decided on 2026-12-22 (asked with these options; the recommendation is what the report proposed):
+
+| # | Question | Options shown | Decision |
+|---|---|---|---|
+| 1 | Interface | Aura SDK COM (recommended); Game SDK REST; OpenRGB; direct HID | **Aura SDK COM, `aura.sdk.1` only.** The Game SDK REST server, OpenRGB, direct HID, SMBus and the internal class `asus.aura` are considered and rejected (table above) and are not used. |
+| 2 | Armoury Crate's effect paused while the plugin holds control | acceptable / not | **Acceptable.** Control is taken only on a user gesture and handed back with `ReleaseControl` on the Release key, on exit and on fatal errors. |
+| 3 | Stopping or disabling LightingService | yes / no (recommended: no) | **No.** Armoury Crate and its services are never stopped or reconfigured. |
+| 4 | Installing OpenRGB | yes / no (recommended: no) | **No.** |
+| 5 | Software effects | breathing, colour cycle, rainbow (static always) | **Static, breathing, colour cycle and rainbow.** |
+| 6 | Scope | the motherboard only; every device the SDK lists | **Every Aura device the SDK enumerates**, with an allow-list by device type and a target per action (all devices, or one). |
+| 7 | Go / go with limits / stop | | **Go with limits.** |
+
+The limits accepted with it: Windows only; colours set by the plugin, effects drawn by the plugin; brightness by
+scaling; the Armoury Crate profile cannot be read; nothing persists across a reboot (the profile returns).
+
+## Verified since (2026-12-22, reads only)
+
+- The static comtypes declarations of the six interfaces used match the type library of the installed
+  AuraSdk_x64.dll 3.08.01 (`asus-aura doctor`, `tests/adapters/aura/test_windows_live.py`; the type library is read
+  as a data file, no SDK object is created).
+- The read-only probes report the class registered, the DLL version 3.8.1.0 and LightingService running.
+- The Windows binaries (`AsusAura.exe`, `asus-aura.exe`) were built with PyInstaller and pass their smoke tests on
+  this PC (simulated SDK, dry run, doctor). No SDK object was created; the first real session follows
+  [hardware-test.md](hardware-test.md).
 
 ## Open questions
 
 - Answers to the "not verified" list, settled in the first hardware session with the user (procedure in
-  [plan.md](plan.md#first-hardware-session-with-the-user)).
+  [hardware-test.md](hardware-test.md)).
 - Does the LightingService EULA (inside the Armoury Crate installer) say anything about third-party use of the
   SDK?

@@ -1,7 +1,11 @@
 # Design decisions
 
-Round 1 candidates, 2026-12-22. **Nothing is chosen yet**: the user picks a family, the colour treatment and
-the control-bar layout and themes. No ASUS, ROG or Aura logos are used anywhere.
+Round 1 candidates and the user's choices, 2026-12-22. No ASUS, ROG or Aura logos are used anywhere.
+
+**Chosen** (2026-12-22): the **led** icon family (column E of the icon sheet) for every plugin, category and action
+icon, monochrome; key icons **do not show the lighting colour** (white only); control-bar **layout A "classic"**;
+control-bar themes **mono** (the default), **rgb** (the current lighting colour) and **status**, selectable per
+knob. Final icons: `design/final/` (below).
 
 Every sheet folder in `docs/design/` holds `sheet.png` (rendered with headless Chrome from `sheet.html`, which
 shows each icon at 144x144 with the 72x72 actions-list size below), `sheet.html`, `sheet.svg` and `labels.json`
@@ -26,7 +30,8 @@ family.
 Parts marked `class="accent"` take the second colour in stage B: the chip centre, the bulb rays (the bulb's
 inside in `led`), the drop's centre, the sparkles, the arrowhead, the sun's rays and the selected hue segment.
 
-Chosen: **pending**.
+Chosen: **led** (E, J, O, T, Y, AD, AI, AN). Four effect glyphs were added in the same family for the effect key
+(static, breathing, colour cycle, rainbow; see `docs/images/icons.png`).
 
 Round 1 (colour), on the provisional `outline` family: `docs/design/colour-round-1/sheet.png`. Accent `#3b82f6`,
 second accent `#d946ef`, on the skill's tiles.
@@ -55,7 +60,8 @@ violet `#b44dff`.
 
 The renderer would lighten very dark colours (for example pure `#0000ff`) so the icon stays visible on black.
 
-Chosen: **pending**. Off state: `off` treatment (dim grey) unless the user picks otherwise.
+Chosen: **none of the colour treatments for keys**: the keys stay white on black and never show the lighting colour
+(the live-colour ideas were shown and declined). A key whose action cannot be used is dimmed to grey.
 
 ## Control bar
 
@@ -86,10 +92,33 @@ mono, rgb and status, so each row compares one state in mono and colour side by 
 | rgb | the value, bar and swatch in the current lighting colour (sample violet `#b44dff`); warnings amber `#f5a623`, errors red `#ef4444`, released grey |
 | status | a white interface; only the swatch shows the real colour; released teal `#2dd4bf`, pending blue `#60a5fa`, warnings amber, errors red |
 
-Chosen layout: **pending**. Default theme: **mono**, with colour themes offered through the `theme` setting:
-**pending**.
+Chosen layout: **A "classic"**. Default theme: **mono**, with the colour themes **rgb** and **status** offered
+through each knob's `theme` setting. The plugin draws layout A with Pillow (`src/asus_aura/adapters/render/
+pictures.py`) for the brightness knob (value %, level bar), the colour knob (hue on a spectrum bar with a marker)
+and the effect knob (the effect name, one dot per effect); every state in the three themes is in
+`docs/images/knob-states.png`.
+
+| State | mono | rgb | status |
+|---|---|---|---|
+| on | white | value, bar and swatch in the lighting colour (lightened when too dark to read) | white, swatch in the colour |
+| rainbow | white | spectrum bar and swatch | spectrum bar and swatch |
+| pending | white dot | dot in the lighting colour | `#60a5fa` dot |
+| released | white caption, value `--` grey | `#9ca3af` caption | `#2dd4bf` caption |
+| unavailable, error | white, crossed swatch | `#ef4444` | `#ef4444` |
+| set up | white | `#f5a623` | `#f5a623` |
+
+## Final icons
+
+`design/final/` holds the chosen icons as SVG sources, named after the images they become: `plugin.svg`,
+`category.svg`, `icon-<action>.svg` (the 72x72 action icons) and `key-<glyph>.svg` (the key faces' glyphs). They
+are written by `scripts/make_images.py` from the same dot grids the plugin draws (`adapters/render/icons.py`), and
+the PNGs in the plugin folder are drawn with Pillow from those grids: a dot matrix needs no SVG renderer, so the
+skill's optional resvg renderer was not installed.
 
 ## Regenerating
+
+- Device images and design sources: `uv run python scripts/make_images.py`; documentation pictures:
+  `uv run python scripts/screenshots.py` (CI checks both are committed up to date).
 
 Run from the repository root, with `SKILL` set to the skill folder
 (`plugin/skills/building-streamdock-integrations` of MiraBox-StreamDock-Plugin-Skills).
