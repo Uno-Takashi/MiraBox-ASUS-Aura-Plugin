@@ -1,0 +1,92 @@
+name: Build
+
+# Builds the release files on Windows, the only system the plugin and the command line are for (ASUS's Aura SDK is
+# a Windows COM server; PyInstaller does not cross-compile), and assembles them:
+# - the MiraBox Stream Dock plugin zip, with AsusAura.exe
+# - the command line zip, with asus-aura.exe
+# No macOS or Linux binaries: ASUS has no Aura SDK there, and MiraBox Stream Dock has no Linux version.
+# Called by ci.yml (pushes to main, pull requests, manual runs) and release.yml (tags).
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: A release tag such as v0.1.0; when given, the packages check it against the version.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  binaries:
+    name: Build (windows-x86_64)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      TAG_ARG: ${{ inputs.tag != '' && format('--check-tag {0}', inputs.tag) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Tests on Windows (with the Windows-only ones; no Armoury Crate on the runner, nothing touches lighting)
+        run: uv run pytest -q -p no:cacheprovider
+      - name: Build the plugin binary
+        run: uv run pyinstaller --noconfirm main.spec
+      - name: End-to-end test of the plugin binary (fake MiraBox Stream Dock, simulated Aura SDK)
+        run: uv run python scripts/exe_smoke.py
+      - name: Build the command line
+        run: uv run pyinstaller --noconfirm cli.spec
+      - name: Smoke test of the command line (simulated Aura SDK)
+        run: uv run python scripts/cli_smoke.py
+      - name: Full licence texts of everything the binaries bundle (fails if one has none)
+        run: uv run python scripts/licenses.py --platform windows-x86_64 --build build/main --build build/cli --out dist/THIRD_PARTY_LICENSES.txt
+      - name: Package the command line
+        shell: bash
+        run: uv run python scripts/package.py cli --binary dist/asus-aura.exe --licenses dist/THIRD_PARTY_LICENSES.txt $TAG_ARG
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: build-windows-x86_64
+          path: |
+            dist/AsusAura.exe
+            dist/asus-aura-*-windows-x86_64.zip
+            dist/THIRD_PARTY_LICENSES.txt
+          if-no-files-found: error
+
+  package:
+    name: Package
+    needs: binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG_ARG: ${{ inputs.tag != '' && format('--check-tag {0}', inputs.tag) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: build-windows-x86_64
+          path: dist
+      - name: The plugin zip (the plugin folder with AsusAura.exe)
+        run: >-
+          uv run --no-project python scripts/package.py plugin --exe dist/AsusAura.exe
+          --licenses dist/THIRD_PARTY_LICENSES.txt $TAG_ARG
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum com.unotakashi.asusaura.sdPlugin.zip asus-aura-*-windows-x86_64.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/com.unotakashi.asusaura.sdPlugin.zip
+            dist/asus-aura-*-windows-x86_64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<g fill="currentColor">
+  <path fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M20 88 Q37 56 54 88 T88 88 T122 88"/>
+  <path class="accent" fill="currentColor" d="M102 16 L106.2 31.8 L122 36 L106.2 40.2 L102 56 L97.8 40.2 L82 36 L97.8 31.8 Z M46 18 L48.8 27.2 L58 30 L48.8 32.8 L46 42 L43.2 32.8 L34 30 L43.2 27.2 Z"/>
+</g>
+</svg>

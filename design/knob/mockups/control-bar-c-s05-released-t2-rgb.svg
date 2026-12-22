@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset="0.25" stop-color="#ffd21a"/><stop offset="0.5" stop-color="#22e36b"/><stop offset="0.75" stop-color="#3b6bff"/><stop offset="1" stop-color="#d946ef"/></linearGradient></defs>
+  <rect width="176" height="112" fill="#000000"/>
+  <path d="M26.8 79.2 A30 30 0 1 1 69.2 79.2" fill="none" stroke="#2e1f3d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M26.8 79.2 A30 30 0 1 1 69.2 79.2" fill="none" stroke="#b44dff" stroke-width="6" stroke-dasharray="0 200"/>
+  
+  
+  
+  <circle cx="48" cy="58" r="13" fill="none" stroke="#2e1f3d" stroke-width="2"/>
+  
+  <text x="90" y="32" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">MAINBOARD</text>
+  <text x="89" y="70" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="30" fill="#5a5a5a">--<tspan font-size="15" dx="2"></tspan></text>
+  <text x="90" y="92" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#9ca3af">RELEASED</text>
+  
+</svg>

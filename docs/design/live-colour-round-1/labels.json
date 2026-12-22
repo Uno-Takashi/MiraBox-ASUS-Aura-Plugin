@@ -1,0 +1,122 @@
+[
+  {
+    "label": "A",
+    "file": "design/colour/live/preset-outline-duotone-red.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/colour/live/preset-outline-duotone-orange.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/colour/live/preset-outline-duotone-green.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/colour/live/preset-outline-duotone-cyan.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/colour/live/preset-outline-duotone-blue.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/colour/live/preset-outline-duotone-violet.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/colour/live/power-outline-on-duotone-red.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/colour/live/power-outline-on-duotone-orange.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/colour/live/power-outline-on-duotone-green.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/colour/live/power-outline-on-duotone-cyan.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/colour/live/power-outline-on-duotone-blue.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/colour/live/power-outline-on-duotone-violet.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/colour/live/preset-outline-flat-red.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/colour/live/preset-outline-flat-orange.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/colour/live/preset-outline-flat-green.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/colour/live/preset-outline-flat-cyan.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/colour/live/preset-outline-flat-blue.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/colour/live/preset-outline-flat-violet.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/colour/live/power-outline-on-neon-red.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/colour/live/power-outline-on-neon-orange.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/colour/live/power-outline-on-neon-green.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/colour/live/power-outline-on-neon-cyan.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/colour/live/power-outline-on-neon-blue.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/colour/live/power-outline-on-neon-violet.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/colour/live/power-led-on-duotone-red.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/colour/live/power-led-on-duotone-orange.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/colour/live/power-led-on-duotone-green.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/colour/live/power-led-on-duotone-cyan.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/colour/live/power-led-on-duotone-blue.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/colour/live/power-led-on-duotone-violet.svg"
+  }
+]

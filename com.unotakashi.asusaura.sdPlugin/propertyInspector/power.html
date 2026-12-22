@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Lighting On / Off</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="row">
+    <label for="target">Devices</label>
+    <select id="target" data-setting="target" data-default="">
+      <option value="">All Aura devices</option>
+    </select>
+    <button type="button" id="find" title="Find the devices (takes control of the lighting from Armoury Crate)">&#x21bb;</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="help">
+    <p>Press: the lights on or off. Off makes every LED black while the plugin has control.</p>
+    <p>The first press or turn takes control of the lighting from Armoury Crate; its own effect pauses until the Back to Armoury Crate key, quitting Stream Dock, or a restart.</p>
+    <p>The &#x21bb; button next to Devices lists the devices; it takes control too (nothing changes on the lights until you press or turn), and lists them again while control is held, so new devices appear. Back to Armoury Crate gives control back.</p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>

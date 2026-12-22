@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="42" y="42" width="60" height="60" rx="6"/>
+  <path d="M58 42 V30 M58 102 V114 M42 58 H30 M102 58 H114 M72 42 V30 M72 102 V114 M42 72 H30 M102 72 H114 M86 42 V30 M86 102 V114 M42 86 H30 M102 86 H114"/>
+  <circle cx="58" cy="24" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="58" cy="120" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="24" cy="58" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="120" cy="58" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="72" cy="24" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="72" cy="120" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="24" cy="72" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="120" cy="72" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="86" cy="24" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="86" cy="120" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="24" cy="86" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="120" cy="86" r="6" fill="currentColor" stroke="none"/>
+  <circle class="accent" cx="72" cy="72" r="11" fill="currentColor" stroke="none"/>
+</g>
+</svg>

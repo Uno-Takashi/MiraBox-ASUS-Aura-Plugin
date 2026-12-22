@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<g fill="currentColor">
+  <circle cx="72" cy="72" r="23"/>
+  <path class="accent" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" d="M108 72 L118 72 M97.5 97.5 L104.5 104.5 M72 108 L72 118 M46.5 97.5 L39.5 104.5 M36 72 L26 72 M46.5 46.5 L39.5 39.5 M72 36 L72 26 M97.5 46.5 L104.5 39.5"/>
+</g>
+</svg>

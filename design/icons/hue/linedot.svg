@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <circle class="accent" cx="72" cy="28" r="10" fill="currentColor" stroke="none"/>
+  <circle cx="94" cy="33.9" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="110.1" cy="50" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="116" cy="72" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="110.1" cy="94" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="94" cy="110.1" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="72" cy="116" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="50" cy="110.1" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="33.9" cy="94" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="28" cy="72" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="33.9" cy="50" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="50" cy="33.9" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="72" cy="72" r="14"/>
+</g>
+</svg>

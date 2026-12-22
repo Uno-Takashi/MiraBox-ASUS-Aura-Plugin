@@ -1,0 +1,146 @@
+[
+  {
+    "label": "A",
+    "file": "design/colour/power/outline-on-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/colour/power/outline-on-flat.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/colour/power/outline-on-duotone.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/colour/power/outline-on-gradient.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/colour/power/outline-on-pastel.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/colour/power/outline-on-neon.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/colour/preset/outline-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/colour/preset/outline-flat.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/colour/preset/outline-duotone.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/colour/preset/outline-gradient.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/colour/preset/outline-pastel.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/colour/preset/outline-neon.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/colour/effect/outline-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/colour/effect/outline-flat.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/colour/effect/outline-duotone.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/colour/effect/outline-gradient.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/colour/effect/outline-pastel.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/colour/effect/outline-neon.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/colour/brightness/outline-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/colour/brightness/outline-flat.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/colour/brightness/outline-duotone.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/colour/brightness/outline-gradient.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/colour/brightness/outline-pastel.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/colour/brightness/outline-neon.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/colour/hue/outline-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/colour/hue/outline-flat.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/colour/hue/outline-duotone.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/colour/hue/outline-gradient.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/colour/hue/outline-pastel.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/colour/hue/outline-neon.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/colour/power/outline-off-off.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/colour/preset/outline-off.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/colour/effect/outline-off.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/colour/release/outline-off.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/colour/brightness/outline-off.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/colour/hue/outline-off.svg"
+  }
+]

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+
+<rect width="144" height="144" fill="#111418"/>
+<g color="#ffffff" transform="translate(0 0) scale(1)">
+
+<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="72" cy="72" r="18"/>
+  <path class="accent" stroke="#3b82f6" d="M104 72 L116 72 M94.6 94.6 L103.1 103.1 M72 104 L72 116 M49.4 94.6 L40.9 103.1 M40 72 L28 72 M49.4 49.4 L40.9 40.9 M72 40 L72 28 M94.6 49.4 L103.1 40.9" color="#3b82f6"/>
+</g>
+
+</g>
+</svg>
