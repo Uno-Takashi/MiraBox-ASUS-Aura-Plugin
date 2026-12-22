@@ -36,13 +36,14 @@ named only to say what it works with; no ASUS logo is used.
 
 The **first press or turn takes control of the lighting from Armoury Crate** (the SDK lets one program at a time set
 the colours); Armoury Crate's own effect pauses until you press **Back to Armoury Crate**, quit Stream Dock, or
-restart the PC. Nothing is saved to the hardware: after a restart Armoury Crate's profile is back.
+restart the PC. Nothing is saved to the hardware: after a restart Armoury Crate's profile is back. A change writes
+only the devices its action names: a key set to one device never touches the others.
 
 ### Settings
 
 | Setting | Values | Default | Applies to |
 |---|---|---|---|
-| Devices | all Aura devices, or one of the devices found (press &#x21bb; to find them; this takes control) | all | every action but Back to Armoury Crate |
+| Devices | all Aura devices, or one of the devices found (press &#x21bb; to find them: this takes control from Armoury Crate without changing the lights, and lists them again later so new devices appear; Back to Armoury Crate gives control back) | all | every action but Back to Armoury Crate |
 | Colour, Effect, Brightness, Speed, Caption | a colour; static / breathing / colour cycle / rainbow; 10-100 %; slow / normal / fast; up to 12 characters | white, static, 100 %, normal, the colour code | Lighting Preset |
 | Speed | slow, normal, fast | normal | Lighting Effect key and knob |
 | Step | 1, 5, 10 % (brightness); 5, 10, 15, 30 degrees (colour) | 5 %, 10 degrees | the brightness and colour knobs |

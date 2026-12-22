@@ -91,6 +91,7 @@ class _Work:
 
     acquire: bool = False
     release: bool = False
+    refresh: bool = False  # list the devices again (the find button while control is held)
     dirty: set[str] = field(default_factory=set)  # devices whose look changed
     dirty_all: bool = False
     results: list[_Result] = field(default_factory=list)
@@ -209,13 +210,16 @@ class LightingEngine:
         return True
 
     def find_devices(self, callback: Callable[[EngineView], None]) -> bool:
-        """List the devices as a user gesture (it takes control, as listing needs it); `callback(view)` gets the
-        view with the list, or with the error. Returns False when the SDK is unavailable."""
+        """List the devices as a user gesture (it takes control, as listing needs it, and writes nothing; while
+        control is held it lists them again, so new devices appear); `callback(view)` gets the view with the list,
+        or with the error. Returns False when the SDK is unavailable."""
         with self._lock:
             if not self._view.available:
                 return False
             if self._view.control != Control.HELD:
                 self._work.acquire = True
+            else:
+                self._work.refresh = True
             self._work.finds.append(callback)
             start = self._claim()
         if start:
@@ -258,7 +262,7 @@ class LightingEngine:
         held = v.control == Control.HELD
         animated = held and any(v.look(d.id).animated for d in v.devices)
         writes = held and (w.dirty_all or bool(w.dirty))  # without control, a change always asks to take it
-        return w.acquire or w.release or writes or bool(w.finds) or animated
+        return w.acquire or w.release or w.refresh or writes or bool(w.finds) or animated
 
     def _loop(self) -> None:
         try:
@@ -289,6 +293,10 @@ class LightingEngine:
         if acquire and not self._acquire_now():
             return 0.0
         with self._lock:
+            refresh, self._work.refresh = self._work.refresh and self._view.control == Control.HELD, False
+        if refresh and not self._list_again():
+            return 0.0
+        with self._lock:
             finds, self._work.finds = self._work.finds, []
             view = self._view
         for callback in finds:
@@ -303,14 +311,22 @@ class LightingEngine:
             self._fail(f"taking control: {e}", busy=isinstance(e, ControlBusy))
             return False
         with self._lock:
-            self._work.acquire = False
-            self._work.dirty_all = True  # the plugin's look on every device, now
+            self._work.acquire = False  # only what a change asked for is written (nothing for a find)
             self._started = self._clock.now()
             v = self._view
             self._view = replace(v, control=Control.HELD, devices=devices, listed=True, error=None, busy=False)
         names = ", ".join(d.name for d in devices) or "none"
         self._log.info(f"took control of the Aura lighting; devices: {names}")
         self._publish()
+        return True
+
+    def _list_again(self) -> bool:
+        try:
+            devices = tuple(self.sdk.devices())
+        except Exception as e:
+            self._fail(f"listing the devices: {e}")
+            return False
+        self._update(lambda v: replace(v, devices=devices))
         return True
 
     def _write_round(self) -> float | None:
@@ -363,7 +379,7 @@ class LightingEngine:
         # RELEASED before ReleaseControl runs: a gesture arriving meanwhile then asks to take control again
         with self._lock:
             held = self._view.control == Control.HELD
-            self._work.release = False
+            self._work.release = self._work.refresh = False
             released, self._work.released = self._work.released, []
             dropped, self._work.results = self._work.results, []
             finds, self._work.finds = self._work.finds, []
@@ -394,7 +410,7 @@ class LightingEngine:
         before ReleaseControl runs, so a gesture arriving meanwhile asks to take control again."""
         self._log.error(message)
         with self._lock:
-            self._work.acquire = False
+            self._work.acquire = self._work.refresh = False
             self._work.dirty, self._work.dirty_all = set(), False
             results, self._work.results = self._work.results, []
             finds, self._work.finds = self._work.finds, []

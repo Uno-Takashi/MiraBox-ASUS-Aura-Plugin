@@ -512,3 +512,33 @@ def test_busy_when_another_program_of_the_plugin_holds_the_lighting():
     engine.change("", lambda look: RED)
     runner.run()
     assert engine.view().control == Control.HELD and not engine.view().busy
+
+
+def test_finding_devices_writes_nothing_and_finds_new_ones_while_held():
+    engine, sdk, runner, _ = make(BOARD)
+    views = []
+    engine.find_devices(views.append)
+    runner.run()
+    assert sdk.calls == ["acquire", "devices"] and views[-1].devices == (BOARD,)  # control taken, nothing written
+    sdk.listed.append(STRIP)  # a device plugged in later
+    engine.find_devices(views.append)
+    runner.run()
+    assert sdk.calls == ["acquire", "devices", "devices"] and views[-1].devices == (BOARD, STRIP)
+
+
+def test_listing_again_can_fail():
+    engine, sdk, runner, _ = make(BOARD)
+    engine.find_devices(lambda v: None)
+    runner.run()
+    sdk.fail["devices"] = ControlFailed("Enumerate failed")
+    views = []
+    engine.find_devices(views.append)
+    runner.run()
+    assert views[-1].control == Control.FAILED and "Enumerate failed" in views[-1].error
+
+
+def test_a_first_change_for_one_device_leaves_the_others_alone():
+    engine, sdk, runner, _ = make()
+    engine.change(BOARD.id, lambda look: RED)  # before listing: the target is checked after
+    runner.run()
+    assert sdk.writes() == [frame(RED, 8)] and sdk.writes(STRIP.id) == []
