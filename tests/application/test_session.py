@@ -60,3 +60,34 @@ def test_a_failed_take_is_handed_back():
     with pytest.raises(ControlFailed):
         aura.devices()
     assert sdk.calls == ["acquire", "release"] and not aura.held
+
+
+def test_each_device_is_paced_on_its_own_even_when_another_device_is_slow():
+    """A slow Apply() of the first device must not make the next device's Apply() too soon (the gate refuses it)."""
+    from asus_aura.adapters.simulator import build
+
+    clock = FakeClock()
+    sim = build("1")
+    sim._clock = clock.now
+    durations = iter([0.045, 0.002] * 1000)  # the motherboard's Apply(): 45 ms in one frame, 2 ms in the next
+    real_write = sim.write
+
+    def write(device, colors):
+        real_write(device, colors)
+        clock.t += next(durations) if device.type == 0x00010000 else 0.003
+
+    sim.write = write
+    stats = AuraSession(sim, clock).run_effect(Look(effect=Effect.RAINBOW), 2.0)
+    assert stats.frames > 20 and stats.longest_ms == pytest.approx(48.0)
+
+
+def test_show_twice_in_a_row_waits_for_the_pace():
+    from asus_aura.adapters.simulator import build
+
+    clock = FakeClock()
+    sim = build("1")
+    sim._clock = clock.now
+    aura = AuraSession(sim, clock)
+    aura.show(VIOLET)
+    aura.show(VIOLET)  # at once: waits rather than being refused
+    assert clock.slept and clock.slept[0] == pytest.approx(0.054)

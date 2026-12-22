@@ -17,6 +17,8 @@ from ..domain.gate import FRAME_INTERVAL
 from ..domain.look import Look
 from .ports import AuraSdk, Clock, SystemClock
 
+PACE = FRAME_INTERVAL * 0.9  # one device is written at most this often (every adapter refuses closer than 30 ms)
+
 
 @dataclass(frozen=True)
 class EffectStats:
@@ -38,6 +40,7 @@ class AuraSession:
         self.clock = clock or SystemClock()
         self.held = False
         self._devices: list[AuraDevice] | None = None
+        self._applied: dict[str, float] = {}  # when each device's last write ended
 
     def __enter__(self) -> AuraSession:
         return self
@@ -72,11 +75,22 @@ class AuraSession:
             raise DeviceNotFound(f"device {target} is not there" if target else "the SDK listed no device")
         return found
 
+    def _write(self, device: AuraDevice, colors: tuple[int, ...]) -> float:
+        """Write one device, never sooner than PACE after its last write ended (a slow Apply() of another device
+        does not count as a pause); returns how long the write itself took."""
+        last = self._applied.get(device.id)
+        if last is not None and (wait := PACE - (self.clock.now() - last)) > 0:
+            self.clock.sleep(wait)
+        began = self.clock.now()
+        self.sdk.write(device, colors)
+        self._applied[device.id] = ended = self.clock.now()
+        return ended - began
+
     def show(self, look: Look, target: str = ALL, t: float = 0.0) -> list[AuraDevice]:
         """Write one frame of `look` to the devices `target` names; returns them."""
         devices = self.targets(target)
         for d in devices:
-            self.sdk.write(d, frame(look, d.lights, t))
+            self._write(d, frame(look, d.lights, t))
         return devices
 
     def run_effect(
@@ -86,7 +100,8 @@ class AuraSession:
         target: str = ALL,
         on_frame: Callable[[int], None] | None = None,
     ) -> EffectStats:
-        """Draw `look` frame by frame for `seconds` (one frame every gate.FRAME_INTERVAL) and measure the writes."""
+        """Draw `look` frame by frame for `seconds` (one frame every gate.FRAME_INTERVAL, each device paced on its
+        own) and measure the writes."""
         devices = self.targets(target)
         start = self.clock.now()
         frames, total, longest = 0, 0.0, 0.0
@@ -94,15 +109,13 @@ class AuraSession:
             now = self.clock.now()
             if now - start >= seconds:
                 break
-            for d in devices:
-                self.sdk.write(d, frame(look, d.lights, now - start))
-            took = self.clock.now() - now
+            took = sum(self._write(d, frame(look, d.lights, now - start)) for d in devices)
             frames += 1
             total += took
             longest = max(longest, took)
             if on_frame is not None:
                 on_frame(frames)
-            self.clock.sleep(max(FRAME_INTERVAL - took, 0.0))
+            self.clock.sleep(max(FRAME_INTERVAL - (self.clock.now() - now), 0.0))
         elapsed = self.clock.now() - start
         return EffectStats(frames, elapsed, total / frames * 1000 if frames else 0.0, longest * 1000)
 
@@ -111,4 +124,5 @@ class AuraSession:
         if self.held:
             self.held = False
             self._devices = None
+            self._applied = {}
             self.sdk.release()
