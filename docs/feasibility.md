@@ -140,6 +140,10 @@ devices on this PC, so the plugin is on hold** (the owner's decision on 2026-12-
   | single-threaded (as ASUS's sample) | 0.09 s | 0.03 s | 0.01 s | **0** | 33 s |
 
 - The lights followed Armoury Crate throughout. Windows Settings has no Dynamic Lighting page (no LampArray device).
+- Armoury Crate itself lists and drives the devices ("Lighting & Aura Sync", with the Rainbow effect running), so
+  only the legacy COM SDK's view is empty. Its "Lighting effects during gameplay" switch is ON with a game list:
+  that is ASUS's game integration, which matches the Aura Game SDK REST server found listening on 127.0.0.1:27339
+  in phase 1, and is the most likely working official interface on current Armoury Crate builds.
 - ASUS's forum reports the same symptom (the SDK initialises but `Enumerate(0)` returns no devices with recent
   Armoury Crate builds); one workaround swaps the AuraSDK files for older ones, which this project will not do
   (it changes ASUS's installation): https://rog-forum.asus.com/t5/asus-software/aurasdk-does-no-longer-detect-all-devices/td-p/1037905
