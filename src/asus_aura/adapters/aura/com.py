@@ -202,17 +202,17 @@ class ComAuraSdk:
         return self._probe()
 
     def acquire(self) -> None:
-        self._call(self._acquire, "taking control", self.list_timeout)
+        self._call(self._acquire, "SwitchMode", self.list_timeout)
 
     def devices(self) -> list[AuraDevice]:
-        return self._call(self._list, "listing the devices", self.list_timeout)
+        return self._call(self._list, "Enumerate", self.list_timeout)
 
     def write(self, device: AuraDevice, colors: Sequence[int]) -> None:
-        self._call(lambda: self._write(device, colors), f"writing {device.name}")
+        self._call(lambda: self._write(device, colors), f"Apply on {device.name}")
 
     def abandon(self) -> None:
-        self._call(self._abandon, "dropping the SDK", self.list_timeout)
+        self._call(self._abandon, "dropping the SDK object", self.list_timeout)
 
     def release(self) -> None:
         # as long as a take-over may take: the hand-back waits behind a SwitchMode or Enumerate still running
-        self._call(self._release, "releasing control", self.list_timeout)
+        self._call(self._release, "ReleaseControl", self.list_timeout)

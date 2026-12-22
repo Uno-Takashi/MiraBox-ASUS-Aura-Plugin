@@ -152,12 +152,12 @@ def test_apply_is_never_faster_than_the_hard_floor():
 def test_failures_become_aura_errors():
     with pytest.raises(SdkUnavailable, match="cannot create aura.sdk.1"):
         make([], fail={"create": OSError("class not registered")}).acquire()
-    with pytest.raises(ControlFailed, match="taking control: refused"):
+    with pytest.raises(ControlFailed, match="SwitchMode: refused"):
         make([], fail={"switch": OSError("refused")}).acquire()
     sdk = make([], fail={"apply": OSError("busy")})
     sdk.acquire()
     [board, _] = sdk.devices()
-    with pytest.raises(ControlFailed, match="writing AURA Mainboard: busy"):
+    with pytest.raises(ControlFailed, match="Apply on AURA Mainboard: busy"):
         sdk.write(board, [0, 0, 0])
 
 
