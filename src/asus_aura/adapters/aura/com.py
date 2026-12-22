@@ -28,10 +28,10 @@ from .lock import BUSY, ControlLock, NoLock
 
 
 def load_api() -> Any:
-    """The comtypes binding (imports comtypes: call it on the worker thread only)."""
+    """The comtypes binding (importing comtypes initialises COM for the importing thread: call it on the worker
+    only). The worker then calls its `initialize_thread`, which says how many initialisations to undo."""
     from . import aura_api
 
-    aura_api.initialize_thread()
     return aura_api
 
 
@@ -64,6 +64,7 @@ class ComAuraSdk:
         # worker thread only:
         self._api: Any = None
         self._load_error: Exception | None = None
+        self._com_inits = 0  # CoInitializeEx calls the worker owes a CoUninitialize for
         self._sdk: Any = None  # created (ReleaseControl is sent whenever it is, even after a failed SwitchMode)
         self._held = False  # SwitchMode succeeded
         self._locked = False  # this program holds the control lock
@@ -75,6 +76,8 @@ class ComAuraSdk:
     def _work(self) -> None:
         try:
             self._api = self._load_api()
+            initialize = getattr(self._api, "initialize_thread", None)
+            self._com_inits = initialize() if initialize is not None else 0
         except ImportError as e:
             self._load_error = SdkUnavailable(f"Aura SDK binding missing: {e}")
         except Exception as e:
@@ -194,7 +197,8 @@ class ComAuraSdk:
         if self._locked:
             self._locked = False
             self._lock.release()
-        self._api.uninitialize_thread()
+        self._api.uninitialize_thread(self._com_inits)  # as many as were made, or COM stays initialised
+        self._com_inits = 0
         self._load_error = ControlFailed("the SDK object was dropped (asus-aura --no-release)")
 
     # --- the port ---

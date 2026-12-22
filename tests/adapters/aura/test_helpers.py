@@ -96,7 +96,7 @@ def test_the_windows_modules_load_lazily(monkeypatch):
     monkeypatch.setattr(aura, "windows_probe", probe_module, raising=False)
     monkeypatch.setattr(aura, "aura_api", api_module, raising=False)
     assert aura.system_probe("win32")() == READY
-    assert com.load_api() is api_module and calls == ["init"]
+    assert com.load_api() is api_module and calls == []  # the worker initialises COM itself, and counts it
 
 
 def test_abandon_in_the_other_adapters():

@@ -21,16 +21,20 @@ import ctypes
 import os
 import sys
 import tempfile
+import threading
 from ctypes import POINTER, c_int, c_ubyte, c_ulong, wintypes
 
 COINIT_MULTITHREADED = 0x0
 sys.coinit_flags = COINIT_MULTITHREADED  # read by comtypes when it initialises COM on import
+_COMTYPES_LOADED_BEFORE = "comtypes" in sys.modules
 
 import comtypes  # noqa: E402
 from comtypes import BSTR, CLSCTX_INPROC_SERVER, COMMETHOD, GUID, HRESULT, IUnknown, dispid  # noqa: E402
 from comtypes.automation import IDispatch  # noqa: E402
 
 CLSID_AURA_SDK = GUID("{05921124-5057-483E-A037-E9497B523590}")  # ProgID aura.sdk.1
+# Importing comtypes just above called CoInitializeEx for this thread (unless something had imported it before).
+_IMPORT_INITIALISED = None if _COMTYPES_LOADED_BEFORE else threading.get_ident()
 
 
 class IAuraRgbLight(IDispatch):
@@ -123,14 +127,19 @@ IAuraSdk2._methods_ = [  # slot 9
 INTERFACES = (IAuraSdk, IAuraSdk2, IAuraSyncDeviceCollection, IAuraSyncDevice, IAuraRgbLightCollection, IAuraRgbLight)
 
 
-def initialize_thread() -> None:
-    """COM for the calling thread (the SDK worker), multithreaded apartment."""
+def initialize_thread() -> int:
+    """COM for the calling thread (the SDK worker), multithreaded apartment. Returns how many initialisations this
+    thread now owes a CoUninitialize for: this one, plus the one importing comtypes made if it ran on this thread
+    (every successful CoInitializeEx counts, S_FALSE included)."""
     comtypes.CoInitializeEx(COINIT_MULTITHREADED)
+    return 2 if threading.get_ident() == _IMPORT_INITIALISED else 1
 
 
-def uninitialize_thread() -> None:
-    """End COM for the calling thread (the SDK worker), after every COM object of it was dropped."""
-    comtypes.CoUninitialize()
+def uninitialize_thread(count: int = 1) -> None:
+    """End COM for the calling thread (the SDK worker), after every COM object of it was dropped: one CoUninitialize
+    per initialisation it owes (`initialize_thread`'s answer)."""
+    for _ in range(count):
+        comtypes.CoUninitialize()
 
 
 def create_sdk():

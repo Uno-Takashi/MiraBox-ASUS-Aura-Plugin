@@ -34,9 +34,11 @@ class Recorder:
         self._attrs[name] = value
 
 
-def fake_api(devices: list[tuple[str, int, int]], log: list, fail: dict | None = None):
-    """A fake aura_api module whose create_sdk() returns an IAuraSdk2 over `devices` (name, type, LEDs)."""
+def fake_api(devices: list[tuple[str, int, int]], log: list, fail: dict | None = None, com: list | None = None):
+    """A fake aura_api module whose create_sdk() returns an IAuraSdk2 over `devices` (name, type, LEDs); `com`
+    records the COM initialisations (two per thread, as importing comtypes on the worker makes one)."""
     fail = fail or {}
+    com = [] if com is None else com
 
     def lights_of(n: int, label: str):
         items = [Recorder(log, f"{label}.light{i}", Color=0) for i in range(n)]
@@ -75,8 +77,13 @@ def fake_api(devices: list[tuple[str, int, int]], log: list, fail: dict | None =
             return Recorder(log, "sdk", SwitchMode=switch, Enumerate=enumerate_, ReleaseControl=release)
 
         @staticmethod
-        def uninitialize_thread():
-            log.append(("api", "uninitialize", threading.current_thread().name))
+        def initialize_thread():
+            com.append(threading.current_thread().name)  # like importing comtypes on the worker, then CoInitializeEx
+            return 2
+
+        @staticmethod
+        def uninitialize_thread(count=1):
+            log.append(("api", "uninitialize", count, threading.current_thread().name))
 
     return Api()
 
@@ -375,7 +382,7 @@ def test_abandon_drops_everything_on_the_worker_without_release_control():
     sdk.acquire()
     sdk.devices()
     sdk.abandon()
-    assert ("sdk", "call", "ReleaseControl", 0) not in log and log[-1] == ("api", "uninitialize", "aura-sdk")
+    assert ("sdk", "call", "ReleaseControl", 0) not in log and log[-1] == ("api", "uninitialize", 2, "aura-sdk")
     assert not lock.held
     with pytest.raises(ControlFailed, match="dropped"):
         sdk.acquire()  # COM has ended on the worker: nothing more
@@ -385,4 +392,24 @@ def test_abandon_before_anything_was_taken_only_ends_com():
     log = []
     sdk = make(log)
     sdk.abandon()
-    assert log == [("api", "uninitialize", "aura-sdk")]
+    assert log == [("api", "uninitialize", 2, "aura-sdk")]  # both initialisations undone
+
+
+def test_every_com_initialisation_is_undone_and_a_simple_binding_needs_none():
+    log, com = [], []
+    sdk = ComAuraSdk(load_api=lambda: fake_api(DESK, log, com=com))
+    sdk.acquire()
+    sdk.abandon()
+    assert com == ["aura-sdk"] and log[-1] == ("api", "uninitialize", 2, "aura-sdk")
+
+    class Bare:  # a binding without initialize_thread owes nothing
+        create_sdk = staticmethod(fake_api(DESK, []).create_sdk)
+
+        @staticmethod
+        def uninitialize_thread(count=1):
+            log.append(("bare", count))
+
+    bare = ComAuraSdk(load_api=lambda: Bare())
+    bare.acquire()
+    bare.abandon()
+    assert log[-1] == ("bare", 0)
