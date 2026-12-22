@@ -53,15 +53,20 @@ class AuraSession:
         return self.sdk.availability()
 
     def acquire(self) -> None:
-        """Take control (SwitchMode) and list the devices, once."""
-        if not self.held:
-            try:
-                self.sdk.acquire()
-            except Exception:
-                self.sdk.release()  # SwitchMode may have half happened: hand back whatever was taken
-                raise
-            self.held = True
+        """Take control (SwitchMode) and list the devices, once. Whatever interrupts it (an error, or Ctrl+C while
+        the SDK is still taking control), what was taken is handed back."""
+        if self.held:
+            return
+        self.held = True  # first: release() then hands back whatever the SDK took, however this call ends
+        try:
+            self.sdk.acquire()
             self._devices = list(self.sdk.devices())
+        except BaseException:
+            try:
+                self.release()
+            except Exception:
+                pass  # the error that stopped the take-over is the one to report
+            raise
 
     def devices(self) -> list[AuraDevice]:
         """The devices of an allowed type (takes control: the SDK lists devices only to the program in control)."""

@@ -91,3 +91,28 @@ def test_show_twice_in_a_row_waits_for_the_pace():
     aura.show(VIOLET)
     aura.show(VIOLET)  # at once: waits rather than being refused
     assert clock.slept and clock.slept[0] == pytest.approx(0.054)
+
+
+def test_an_interrupted_take_over_is_handed_back():
+    sdk = FakeSdk(BOARD)
+    real_acquire = sdk.acquire
+
+    def acquire():
+        real_acquire()
+        raise KeyboardInterrupt
+
+    sdk.acquire = acquire
+    aura = AuraSession(sdk)
+    with pytest.raises(KeyboardInterrupt):
+        aura.devices()
+    assert sdk.calls == ["acquire", "release"] and not aura.held
+
+
+def test_a_failing_hand_back_after_a_failed_take_over_reports_the_first_error():
+    from asus_aura.domain.errors import ControlFailed
+
+    sdk = FakeSdk(BOARD)
+    sdk.fail["devices"] = ControlFailed("Enumerate failed")
+    sdk.fail["release"] = ControlFailed("busy")
+    with pytest.raises(ControlFailed, match="Enumerate failed"):
+        AuraSession(sdk).devices()

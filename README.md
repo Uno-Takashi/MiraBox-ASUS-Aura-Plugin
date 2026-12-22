@@ -125,7 +125,8 @@ asus-aura --simulator ...                  simulated devices instead of the real
 
 `--hold S` keeps control for S seconds before handing it back (Ctrl+C ends the wait); `effect` reports the frames
 per second, the time the writes took and the CPU use. Exit codes: 0 done, 2 usage, 3 the SDK is not available,
-4 control or a write failed, 5 not supported here, 6 invalid value, 7 no such device.
+4 control or a write failed, 5 not supported here, 6 invalid value, 7 no such device, 130 interrupted (Ctrl+C;
+whatever was taken is handed back first).
 
 ### As a Python library
 

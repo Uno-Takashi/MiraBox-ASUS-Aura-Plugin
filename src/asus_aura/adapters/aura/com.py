@@ -182,4 +182,5 @@ class ComAuraSdk:
         self._call(lambda: self._write(device, colors), f"writing {device.name}")
 
     def release(self) -> None:
-        self._call(self._release, "releasing control")
+        # as long as a take-over may take: the hand-back waits behind a SwitchMode or Enumerate still running
+        self._call(self._release, "releasing control", self.list_timeout)

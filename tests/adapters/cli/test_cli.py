@@ -180,3 +180,29 @@ def test_run_on_a_console_without_reconfigure(monkeypatch):
     with pytest.raises(SystemExit) as e:
         app.run()
     assert e.value.code == 0 and "aura-mainboard" in out.getvalue()
+
+
+def test_ctrl_c_while_taking_control_hands_back():
+    """Ctrl+C arriving as the SDK finishes SwitchMode: the command still hands control back."""
+    sdk = build("1")
+    real_acquire = sdk.acquire
+
+    def acquire():
+        real_acquire()  # SwitchMode done on the worker...
+        raise KeyboardInterrupt  # ...and Ctrl+C is delivered as the call returns
+
+    sdk.acquire = acquire
+    code, _, err, _ = run(["list"], sdk)
+    assert code == app.EXIT_INTERRUPTED and "interrupted" in err
+    assert sdk.calls[-1] == gate.RELEASE_CONTROL and not sdk.held and not sdk.created
+
+
+def test_ctrl_c_while_writing_hands_back():
+    sdk = build("1")
+
+    def interrupted(device, colors):
+        raise KeyboardInterrupt
+
+    sdk.write = interrupted
+    code, _, _, _ = run(["set", "#ff0000"], sdk)
+    assert code == app.EXIT_INTERRUPTED and sdk.calls[-1] == gate.RELEASE_CONTROL

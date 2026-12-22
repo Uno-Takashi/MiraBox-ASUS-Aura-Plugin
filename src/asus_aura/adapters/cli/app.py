@@ -17,7 +17,8 @@ control) and hands it back when it ends: after `--hold` seconds (Ctrl+C ends the
 program ends properly), for the hardware session's test of exactly that.
 
 Exit codes: 0 done, 1 unexpected error, 2 usage, 3 the SDK is not available (not installed, LightingService not
-running), 4 control or a write failed, 5 not supported here (not Windows), 6 invalid value, 7 no such device.
+running), 4 control or a write failed, 5 not supported here (not Windows), 6 invalid value, 7 no such device,
+130 interrupted (Ctrl+C; whatever was taken is handed back first).
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ from ...domain.look import EFFECTS, Effect, Look, Speed, preset
 
 PROG = "asus-aura"
 EXIT_ERROR, EXIT_USAGE, EXIT_UNAVAILABLE, EXIT_CONTROL, EXIT_NOT_SUPPORTED, EXIT_INVALID, EXIT_NO_DEVICE = range(1, 8)
+EXIT_INTERRUPTED = 130
 
 
 def exit_code(error: AuraError) -> int:
@@ -279,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Control the lighting of ASUS Aura devices through ASUS's Aura SDK (Windows, Armoury Crate "
         "installed). Unofficial; not affiliated with ASUS.",
         epilog="exit codes: 0 done, 2 usage, 3 SDK not available, 4 control or a write failed, 5 not supported here, "
-        "6 invalid value, 7 no such device",
+        "6 invalid value, 7 no such device, 130 interrupted",
     )
     parser.add_argument("--version", action="version", version=f"{PROG} {VERSION}")
     parser.add_argument(
@@ -396,6 +398,8 @@ def main(
     except AuraError as e:
         prefix = {EXIT_NOT_SUPPORTED: "not supported: ", EXIT_INVALID: "invalid value: "}.get(exit_code(e), "")
         return _error(err, f"{prefix}{e}", exit_code(e))
+    except KeyboardInterrupt:
+        return _error(err, "interrupted (control is handed back)", EXIT_INTERRUPTED)
     finally:
         if getattr(args, "no_release", False):
             session.held = False  # leave it to the SDK (released when the program ends properly)
