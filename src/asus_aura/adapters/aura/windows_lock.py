@@ -12,10 +12,11 @@ from __future__ import annotations
 import ctypes
 from ctypes import wintypes
 
-from .lock import LOCK_NAME
+from .lock import ELEVATED, LOCK_NAME
 
 WAIT_OBJECT_0 = 0x0
 WAIT_ABANDONED = 0x80
+ERROR_ACCESS_DENIED = 5
 
 
 def _kernel32():
@@ -32,6 +33,7 @@ def _kernel32():
 class NamedMutex:
     def __init__(self, name: str = LOCK_NAME):
         self.name = name
+        self.hint = ""
         self._handle: int | None = None
 
     def try_acquire(self) -> bool:
@@ -40,7 +42,12 @@ class NamedMutex:
         kernel32 = _kernel32()
         handle = kernel32.CreateMutexW(None, False, self.name)
         if not handle:
-            raise OSError(f"cannot open the mutex {self.name}: error {ctypes.get_last_error()}")
+            error = ctypes.get_last_error()
+            if error == ERROR_ACCESS_DENIED:  # created by an elevated program, which holds the lighting
+                self.hint = ELEVATED
+                return False
+            raise OSError(f"cannot open the mutex: error {error}")
+        self.hint = ""
         if kernel32.WaitForSingleObject(handle, 0) in (WAIT_OBJECT_0, WAIT_ABANDONED):
             self._handle = handle
             return True

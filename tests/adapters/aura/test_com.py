@@ -232,13 +232,17 @@ def test_a_failed_switch_mode_is_still_handed_back_and_allows_no_write():
 class FakeLock:
     """The control lock port: free or held by another program; records on which thread it is used."""
 
-    def __init__(self, free: bool = True):
+    def __init__(self, free: bool = True, hint: str = "", error: OSError | None = None):
         self.free = free
+        self.hint = hint
+        self.error = error
         self.held = False
         self.threads: list[str] = []
 
     def try_acquire(self):
         self.threads.append(threading.current_thread().name)
+        if self.error is not None:
+            raise self.error
         if not self.free:
             return False
         self.held = True
@@ -413,3 +417,17 @@ def test_every_com_initialisation_is_undone_and_a_simple_binding_needs_none():
     bare.acquire()
     bare.abandon()
     assert log[-1] == ("bare", 0)
+
+
+def test_an_elevated_holder_reads_as_busy_and_lock_errors_name_the_lock():
+    from asus_aura.adapters.aura.lock import ELEVATED
+    from asus_aura.domain.errors import ControlBusy
+
+    log = []
+    elevated = make(log, lock=FakeLock(free=False, hint=ELEVATED))
+    with pytest.raises(ControlBusy, match="as administrator"):
+        elevated.acquire()
+    broken = make(log, lock=FakeLock(error=OSError("cannot open the mutex: error 6")))
+    with pytest.raises(ControlFailed, match=r"the control lock Local\\com\.unotakashi\.asusaura\.control: cannot") as e:
+        broken.acquire()
+    assert not isinstance(e.value, ControlBusy) and "SwitchMode" not in str(e.value) and log == []

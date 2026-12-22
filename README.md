@@ -175,7 +175,7 @@ Details and sources: [docs/protocol.md](docs/protocol.md); why this way in: [doc
 | `SERVICE OFF` or `NO AURA SDK` | Start or repair Armoury Crate (its LightingService must run). `asus-aura doctor` says what is missing. |
 | `ERROR` after a press | See `logs\plugin.log` in the plugin folder (`%APPDATA%\HotSpot\StreamDock\plugins\com.unotakashi.asusaura.sdPlugin\logs`). |
 | Armoury Crate's lighting does not come back | Press Back to Armoury Crate, or run `asus-aura release`. |
-| `asus-aura` says "busy" (exit 4) | The Stream Dock plugin holds the lighting: press Back to Armoury Crate there (or quit Stream Dock) first. |
+| `asus-aura` says "busy" (exit 4) | The Stream Dock plugin holds the lighting: press Back to Armoury Crate there (or quit Stream Dock) first. If it adds "it runs as administrator", the other program was started elevated: end it there, or run this one as administrator too. |
 | A device is missing | Press &#x21bb; in the settings; only device types ASUS documents are used. |
 
 ## Untested

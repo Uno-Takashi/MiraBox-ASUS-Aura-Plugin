@@ -24,7 +24,7 @@ from ...domain import gate
 from ...domain.availability import UNSUPPORTED, Availability
 from ...domain.devices import ALL_TYPES, AuraDevice, RawDevice, identify
 from ...domain.errors import AuraError, ControlBusy, ControlFailed, SdkUnavailable
-from .lock import BUSY, ControlLock, NoLock
+from .lock import BUSY, LOCK_NAME, ControlLock, NoLock
 
 
 def load_api() -> Any:
@@ -121,8 +121,12 @@ class ComAuraSdk:
         if self._held:
             return
         if not self._locked:
-            if not self._lock.try_acquire():
-                raise ControlBusy(BUSY)  # the Stream Dock plugin or another asus-aura holds the lighting
+            try:
+                taken = self._lock.try_acquire()
+            except OSError as e:
+                raise ControlFailed(f"the control lock {LOCK_NAME}: {e}") from None
+            if not taken:  # the Stream Dock plugin or another asus-aura holds the lighting
+                raise ControlBusy(f"{BUSY} {getattr(self._lock, 'hint', '')}".rstrip())
             self._locked = True
         self._gate(gate.CREATE)
         try:

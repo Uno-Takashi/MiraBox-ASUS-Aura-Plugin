@@ -15,9 +15,12 @@ BUSY = (
     "the lighting is held by another program of this plugin (the Stream Dock plugin or another asus-aura): give it "
     "back there first (Back to Armoury Crate, or end that command)"
 )
+ELEVATED = "(it runs as administrator: end it there, or run this one as administrator too)"
 
 
 class ControlLock(Protocol):
+    hint: str  # why the lock is taken, when that is known ("" otherwise)
+
     def try_acquire(self) -> bool:
         """Take the lock if it is free (never waits); True when this program now holds it."""
 
@@ -27,6 +30,8 @@ class ControlLock(Protocol):
 
 class NoLock:
     """No lock (where there is no Aura SDK, and for adapters that need none)."""
+
+    hint = ""
 
     def try_acquire(self) -> bool:
         return True
