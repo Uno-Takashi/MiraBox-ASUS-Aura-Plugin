@@ -86,3 +86,12 @@ def test_settings_parsers():
     assert parse_speed("fast") == Speed.FAST and parse_speed(None, Speed.SLOW) == Speed.SLOW
     assert parse_brightness("60") == 60 and parse_brightness("150") == 100 and parse_brightness("-3") == 0
     assert parse_brightness("x") == 100 and parse_brightness(None, 50) == 50
+
+
+def test_the_hue_never_reaches_360():
+    look = preset(parse_hex("#ff4433"))  # hue 4.999... as a float
+    turned = hue_turned(look, -1, 5)
+    assert 0 <= turned.hue < 360
+    from asus_aura.domain.colors import wrap_hue
+
+    assert wrap_hue(-1e-15) == 0.0 and wrap_hue(365) == 5 and wrap_hue(-5) == 355

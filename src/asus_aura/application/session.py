@@ -52,7 +52,11 @@ class AuraSession:
     def acquire(self) -> None:
         """Take control (SwitchMode) and list the devices, once."""
         if not self.held:
-            self.sdk.acquire()
+            try:
+                self.sdk.acquire()
+            except Exception:
+                self.sdk.release()  # SwitchMode may have half happened: hand back whatever was taken
+                raise
             self.held = True
             self._devices = list(self.sdk.devices())
 

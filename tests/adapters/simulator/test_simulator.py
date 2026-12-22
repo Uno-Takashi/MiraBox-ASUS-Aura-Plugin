@@ -73,3 +73,12 @@ def test_scenarios():
 
 def test_a_device_can_start_with_its_own_colours():
     assert SimulatedDevice("Board", 0x00010000, 2, colors=[1, 2]).colors == [1, 2]
+
+
+def test_a_refused_switch_mode_is_still_handed_back():
+    sdk = build("refuse")
+    with pytest.raises(ControlFailed):
+        sdk.acquire()
+    assert sdk.created and not sdk.held
+    sdk.release()
+    assert sdk.calls[-1] == gate.RELEASE_CONTROL and not sdk.created

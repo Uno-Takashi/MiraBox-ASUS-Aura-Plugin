@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from .colors import Rgb, hsv, to_hsv_exact
+from .colors import Rgb, hsv, to_hsv_exact, wrap_hue
 from .errors import InvalidValue
 
 
@@ -95,7 +95,7 @@ def brighter(look: Look, ticks: int, step: int) -> Look:
 
 def hue_turned(look: Look, ticks: int, step: int) -> Look:
     """Hue `ticks` steps around the colour wheel (it wraps: a circle has no ends); white becomes a full colour."""
-    hue = (look.hue + ticks * step) % 360
+    hue = wrap_hue(look.hue + ticks * step)
     return replace(look, hue=hue, saturation=look.saturation or 100, on=True)
 
 

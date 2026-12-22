@@ -122,6 +122,7 @@ class LightingEngine:
         self._subscribers: dict[str, Callable[[EngineView], None]] = {}
         self._scheduler: Scheduler | None = None
         self._probing = False
+        self._publish_pending = False
 
     # --- reading -------------------------------------------------------------------------------------------
     def view(self) -> EngineView:
@@ -203,7 +204,7 @@ class LightingEngine:
             start = self._claim()
         if start:
             self._run(self._loop)
-        self._publish()
+        self._publish_soon()  # not on the caller's thread: it is the WebSocket thread, and drawing takes time
         return True
 
     def find_devices(self, callback: Callable[[EngineView], None]) -> bool:
@@ -253,8 +254,10 @@ class LightingEngine:
 
     def _has_work(self) -> bool:
         w, v = self._work, self._view
-        animated = v.control == Control.HELD and any(v.look(d.id).animated for d in v.devices)
-        return w.acquire or w.release or w.dirty_all or bool(w.dirty) or bool(w.finds) or animated
+        held = v.control == Control.HELD
+        animated = held and any(v.look(d.id).animated for d in v.devices)
+        writes = held and (w.dirty_all or bool(w.dirty))  # without control, a change always asks to take it
+        return w.acquire or w.release or writes or bool(w.finds) or animated
 
     def _loop(self) -> None:
         try:
@@ -312,12 +315,13 @@ class LightingEngine:
     def _write_round(self) -> float | None:
         with self._lock:
             v = self._view
+            if self._work.release:
+                return 0.0  # asked to hand back (also while control was being taken): write nothing more
             if v.control != Control.HELD:
                 return None
             generation = self._generation
             dirty_all, dirty = self._work.dirty_all, set(self._work.dirty)
             self._work.dirty_all, self._work.dirty = False, set()
-        now = self._clock.now()
         animated = False
         retry: set[str] = set()
         try:
@@ -326,6 +330,7 @@ class LightingEngine:
                 animated |= look.animated
                 if not (look.animated or dirty_all or d.id in dirty):
                     continue
+                now = self._clock.now()  # per device: a slow Apply() of another device must not count as a pause
                 colors = frame(look, d.lights, now - self._started)
                 if colors == self._frames.get(d.id):
                     continue
@@ -334,7 +339,7 @@ class LightingEngine:
                     continue
                 self.sdk.write(d, colors)
                 self._frames[d.id] = colors
-                self._applied[d.id] = now
+                self._applied[d.id] = self._clock.now()  # from the end of the write, as the adapters measure
         except Exception as e:
             self._fail(f"writing: {e}")
             return 0.0
@@ -354,6 +359,7 @@ class LightingEngine:
             self._call(r.callback, view.has_target(r.target))
 
     def _release_now(self) -> None:
+        # RELEASED before ReleaseControl runs: a gesture arriving meanwhile then asks to take control again
         with self._lock:
             held = self._view.control == Control.HELD
             self._work.release = False
@@ -361,6 +367,9 @@ class LightingEngine:
             dropped, self._work.results = self._work.results, []
             finds, self._work.finds = self._work.finds, []
             self._work.dirty, self._work.dirty_all = set(), False
+            self._frames.clear()
+            self._applied.clear()
+            self._view = replace(self._view, control=Control.RELEASED, pending=frozenset(), error=None)
         error = None
         if held:
             try:
@@ -369,9 +378,8 @@ class LightingEngine:
             except Exception as e:
                 error = f"releasing: {e}"
                 self._log.error(error)
-        self._frames.clear()
-        self._applied.clear()
-        self._update(lambda v: replace(v, control=Control.RELEASED, pending=frozenset(), error=error))
+                self._update(lambda v: replace(v, error=error))
+        self._publish()
         view = self.view()
         for callback in released:
             self._call(callback, error is None)
@@ -381,12 +389,9 @@ class LightingEngine:
             self._call(find, view)
 
     def _fail(self, message: str) -> None:
-        """Something failed: hand control back (it may be held), drop what was asked, show why."""
+        """Something failed: drop what was asked, show why, and hand control back (it may be held). FAILED is set
+        before ReleaseControl runs, so a gesture arriving meanwhile asks to take control again."""
         self._log.error(message)
-        try:
-            self.sdk.release()
-        except Exception as e:
-            self._log.error(f"releasing after the failure: {e}")
         with self._lock:
             self._work.acquire = False
             self._work.dirty, self._work.dirty_all = set(), False
@@ -396,6 +401,10 @@ class LightingEngine:
             self._applied.clear()
             self._view = replace(self._view, control=Control.FAILED, pending=frozenset(), error=message)
             view = self._view
+        try:
+            self.sdk.release()
+        except Exception as e:
+            self._log.error(f"releasing after the failure: {e}")
         self._publish()
         for r in results:
             self._call(r.callback, False)
@@ -410,6 +419,20 @@ class LightingEngine:
             changed = self._view != old
         if changed:
             self._publish()
+
+    def _publish_soon(self) -> None:
+        """Publish the latest view from the task runner; one job at a time, however many changes come."""
+        with self._lock:
+            if self._publish_pending:
+                return
+            self._publish_pending = True
+
+        def job() -> None:
+            with self._lock:
+                self._publish_pending = False
+            self._publish()
+
+        self._run(job)
 
     def _publish(self) -> None:
         with self._lock:

@@ -54,7 +54,8 @@ class ComAuraSdk:
         # worker thread only:
         self._api: Any = None
         self._load_error: Exception | None = None
-        self._sdk: Any = None
+        self._sdk: Any = None  # created (ReleaseControl is sent whenever it is, even after a failed SwitchMode)
+        self._held = False  # SwitchMode succeeded
         self._handles: dict[str, tuple[Any, Any, int, int]] = {}  # id -> (device, lights, count, type)
         self._lights: dict[str, list[Any]] = {}
         self._applied: dict[str, float] = {}
@@ -100,19 +101,20 @@ class ComAuraSdk:
         gate.require(gate.call_verdict(call))
 
     def _acquire(self) -> None:
-        if self._sdk is not None:
+        if self._held:
             return
         self._gate(gate.CREATE)
         try:
             sdk = self._api.create_sdk()
         except Exception as e:
             raise SdkUnavailable(f"cannot create {gate.SDK_PROGID}: {e}") from e
+        self._sdk = sdk
         self._gate(gate.SWITCH_MODE)
         sdk.SwitchMode()
-        self._sdk = sdk
+        self._held = True
 
     def _list(self) -> list[AuraDevice]:
-        gate.require(gate.control_verdict(self._sdk is not None, gate.ENUMERATE))
+        gate.require(gate.control_verdict(self._held, gate.ENUMERATE))
         gate.require(gate.enumerate_verdict(ALL_TYPES))
         self._gate(gate.ENUMERATE)
         collection = self._sdk.Enumerate(ALL_TYPES)
@@ -135,7 +137,7 @@ class ComAuraSdk:
         return kept
 
     def _write(self, device: AuraDevice, colors: Sequence[int]) -> None:
-        gate.require(gate.control_verdict(self._sdk is not None, gate.SET_COLOR))
+        gate.require(gate.control_verdict(self._held, gate.SET_COLOR))
         handle = self._handles.get(device.id)
         if handle is None:
             raise ControlFailed(f"device {device.id} was not listed")
@@ -163,7 +165,7 @@ class ComAuraSdk:
         try:
             sdk.ReleaseControl(0)
         finally:
-            self._sdk = None
+            self._sdk, self._held = None, False
             self._handles, self._lights, self._applied = {}, {}, {}
 
     # --- the port ---

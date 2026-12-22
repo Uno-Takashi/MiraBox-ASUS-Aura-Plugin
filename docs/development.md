@@ -126,8 +126,9 @@ uv run --frozen python scripts/package.py plugin --exe dist/AsusAura.exe --licen
 ```
 
 `exe_smoke.py` runs the simulated scenario (keys, knobs, an effect, the property inspector, the Release key, the
-process ending with the connection) and then the read-only check with the real availability probes, which shows
-that the frozen exe loads its Windows probes. `cli_smoke.py` also runs `doctor`, which shows that comtypes and the
+process ending with the connection), then the read-only check with the real availability probes, which shows that
+the frozen exe loads its Windows probes, and then `AsusAura.exe --self-check <file>`, which shows that the exe
+carries its COM binding and that the declarations match the installed SDK's type library (read as data). `cli_smoke.py` also runs `doctor`, which shows that comtypes and the
 interface declarations are in the binary and, where Armoury Crate installed the SDK, that the declarations match its
 type library. Neither creates an SDK object, and both pass on a machine without Armoury Crate (CI's runner).
 

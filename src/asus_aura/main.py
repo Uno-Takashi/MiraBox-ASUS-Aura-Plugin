@@ -8,13 +8,21 @@ The SDK is the system's (COM on Windows), or a simulated one when ASUS_AURA_SIMU
 `library`); with a value that is neither a scenario nor off, the plugin logs it and does not start rather than touch
 the real lights. When the connection to Stream Dock ends (Stream Dock quits or restarts the plugin), the engine
 hands the lights back to Armoury Crate before the process ends.
+
+AsusAura.exe --self-check <file.json> writes a read-only check of the build instead (the availability probes and the
+COM binding with its layout against the installed SDK; nothing is created): scripts/exe_smoke.py uses it, since the
+packaged plugin has no console.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 import time
 from collections.abc import Sequence
+from dataclasses import asdict
+from pathlib import Path
 
 from .adapters.streamdock.actions import action_factory
 from .adapters.streamdock.runtime.logger import Logger
@@ -44,7 +52,21 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def self_check(path: str) -> int:
+    """Write the read-only check of this build to `path` (JSON); 0 when the binding loaded."""
+    from .adapters.aura import binding_report, system_probe
+
+    availability = system_probe()()
+    binding = binding_report(availability)
+    report = {"availability": asdict(availability) | {"ok": availability.ok}, "binding": binding}
+    Path(path).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return 0 if binding["loaded"] else 1
+
+
 def main(argv: Sequence[str] | None = None, startup_delay: float = 1.0) -> None:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--self-check"]:
+        raise SystemExit(self_check(argv[1] if len(argv) > 1 else "self-check.json"))
     args = parse_args(argv)
     Logger.info("plugin start")
     time.sleep(startup_delay)  # as the SDK does: give Stream Dock a moment before connecting

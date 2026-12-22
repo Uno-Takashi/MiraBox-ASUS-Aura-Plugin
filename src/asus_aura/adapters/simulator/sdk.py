@@ -54,7 +54,8 @@ class SimulatedAuraSdk:
         self.fail_writes = fail_writes
         self._clock = clock
         self._availability = availability
-        self.held = False
+        self.held = False  # SwitchMode succeeded
+        self.created = False  # aura.sdk.1 created (ReleaseControl is sent whenever it is)
         self.calls: list[str] = []
         self.color_puts = 0
         self._handles: dict[str, SimulatedDevice] = {}
@@ -80,6 +81,7 @@ class SimulatedAuraSdk:
         if not a.ok:
             raise SdkUnavailable(a.reason)
         self._gate(gate.CREATE)
+        self.created = True
         self._gate(gate.SWITCH_MODE)
         if self.refuse_control:
             raise ControlFailed("SwitchMode failed (simulated)")
@@ -119,11 +121,11 @@ class SimulatedAuraSdk:
         sim.last_apply = now
 
     def release(self) -> None:
-        if not self.held:
+        if not self.created:
             return
         gate.require(gate.release_verdict(0))
         self._gate(gate.RELEASE_CONTROL)
-        self.held = False
+        self.held = self.created = False
         self._handles = {}
         for d in self.sim_devices:  # Armoury Crate shows its profile again
             d.colors = [ARMOURY_CRATE_COLOR] * d.lights

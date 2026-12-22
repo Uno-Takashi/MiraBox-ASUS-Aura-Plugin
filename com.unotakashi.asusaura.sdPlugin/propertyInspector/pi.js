@@ -53,6 +53,7 @@ function status() {
 function fill() {
   fillTargets();
   document.querySelectorAll("[data-setting]").forEach((el) => {
+    if (el === document.activeElement && el.tagName === "INPUT") return; // do not overwrite what is being typed
     const value = settings[el.dataset.setting];
     el.value = value === undefined || value === "" ? el.dataset.default : value;
   });

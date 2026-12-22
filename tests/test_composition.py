@@ -118,3 +118,25 @@ def test_the_plugin_refuses_to_start_with_an_unknown_simulator_value(monkeypatch
     with pytest.raises(SystemExit) as e:
         plugin_main.main(["-port", "1", "-pluginUUID", "u", "-registerEvent", "r", "-info", "{}"], startup_delay=0)
     assert e.value.code == 2 and "mutli" in errors[0]
+
+
+def test_the_self_check_reads_only_and_writes_a_report(monkeypatch, tmp_path):
+    import json
+
+    from asus_aura.domain.availability import Availability, Service
+
+    ready = Availability(registered=True, sdk_path="x.dll", sdk_version="3.8.1.0", service=Service.RUNNING)
+    report = {"loaded": True, "matches": True, "problems": [], "error": ""}
+    monkeypatch.setattr("asus_aura.adapters.aura.system_probe", lambda platform=None: lambda: ready)
+    monkeypatch.setattr("asus_aura.adapters.aura.binding_report", lambda a: report)
+    out = tmp_path / "check.json"
+    with pytest.raises(SystemExit) as e:
+        plugin_main.main(["--self-check", str(out)], startup_delay=0)
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert e.value.code == 0 and data["binding"] == report and data["availability"]["ok"]
+    assert data["availability"]["service"] == "running"
+    monkeypatch.setattr("asus_aura.adapters.aura.binding_report", lambda a: dict(report, loaded=False))
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as e:
+        plugin_main.main(["--self-check"], startup_delay=0)
+    assert e.value.code == 1 and (tmp_path / "self-check.json").exists()

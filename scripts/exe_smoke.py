@@ -6,6 +6,8 @@
    the devices, the Release key hands the lights back, and the process ends when the connection closes.
 2. The simulated SDK with this system's real availability probes (reads only: the registry and LightingService's
    state; no SDK object is created). This shows that the frozen exe loads its Windows probes.
+3. `AsusAura.exe --self-check`: the exe loads its COM binding (comtypes and the static interfaces) and, where the
+   Aura SDK is installed, its declarations match the installed type library (read as data; nothing is created).
 
 Needs no hardware and passes on a machine without Armoury Crate. Fails if PyInstaller left out a module the plugin
 loads at run time.
@@ -13,7 +15,10 @@ loads at run time.
 
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +40,15 @@ def main() -> int:
     print("exe end-to-end (simulated SDK): OK")
     e2e.status_check(command, cwd=exe.parent)
     print("exe status probes (real system, read only): OK")
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "self-check.json"
+        code = subprocess.run([str(exe), "--self-check", str(out)], timeout=120).returncode
+        report = json.loads(out.read_text(encoding="utf-8"))
+    binding = report["binding"]
+    assert code == 0 and binding["loaded"], report  # comtypes and the interfaces are in the exe
+    assert binding["matches"] is not False, report  # where the SDK is installed, the layout matches
+    state = "ready" if report["availability"]["ok"] else "the Aura SDK is not usable here"
+    print(f"exe COM binding (read only): OK ({state})")
     return 0
 
 

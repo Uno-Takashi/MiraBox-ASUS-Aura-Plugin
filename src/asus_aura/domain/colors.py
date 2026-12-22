@@ -52,6 +52,12 @@ def from_aura_value(value: int) -> Rgb:
     return Rgb(value & 255, (value >> 8) & 255, (value >> 16) & 255)
 
 
+def wrap_hue(hue: float) -> float:
+    """`hue` on the colour wheel, 0 <= h < 360 (float `%` can give 360.0 for a tiny negative hue)."""
+    h = hue % 360
+    return 0.0 if h >= 360 else h
+
+
 def hsv(hue: float, saturation: float, value: float) -> Rgb:
     """HSV to RGB: hue in degrees (any value, taken modulo 360), saturation and value 0..100."""
     h = (hue % 360) / 60
@@ -84,7 +90,7 @@ def to_hsv_exact(c: Rgb) -> tuple[float, float, float]:
     else:
         hue = 60 * ((r - g) / delta + 4)
     saturation = 0.0 if hi == 0 else delta / hi * 100
-    return hue % 360, saturation, hi * 100
+    return wrap_hue(hue), saturation, hi * 100
 
 
 def readable(c: Rgb, minimum: float = 0.45) -> Rgb:

@@ -205,3 +205,14 @@ def test_every_call_runs_on_one_worker_thread():
     sdk = ComAuraSdk(load_api=lambda: Api())
     sdk.acquire()
     assert threads == {"aura-sdk"} and threading.current_thread().name != "aura-sdk"
+
+
+def test_a_failed_switch_mode_is_still_handed_back_and_allows_no_write():
+    log = []
+    sdk = make(log, fail={"switch": OSError("refused")})
+    with pytest.raises(ControlFailed):
+        sdk.acquire()
+    with pytest.raises(GateRefused, match="SwitchMode"):
+        sdk.devices()
+    sdk.release()
+    assert log[-1] == ("sdk", "call", "ReleaseControl", 0)

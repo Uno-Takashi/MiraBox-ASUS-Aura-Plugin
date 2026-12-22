@@ -49,3 +49,14 @@ def test_summaries():
     [b, d1, d2] = summaries([BOARD, DRAM1, DRAM2])
     assert (b.label, d1.label, d2.label) == ("MAINBOARD", "DRAM 1", "DRAM 2")
     assert b.name == "AURA Mainboard (Motherboard, 8 LEDs)" and (b.type, b.lights) == (0x00010000, 8)
+
+
+def test_a_failed_take_is_handed_back():
+    from asus_aura.domain.errors import ControlFailed
+
+    sdk = FakeSdk(BOARD)
+    sdk.fail["acquire"] = ControlFailed("SwitchMode refused")
+    aura = AuraSession(sdk)
+    with pytest.raises(ControlFailed):
+        aura.devices()
+    assert sdk.calls == ["acquire", "release"] and not aura.held

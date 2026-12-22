@@ -397,3 +397,102 @@ def test_the_ports_defaults():
     before = clock.now()
     clock.sleep(0)
     assert clock.now() >= before
+
+
+# --- found by the independent review -------------------------------------------------------------------------
+
+
+def test_a_change_while_release_control_runs_takes_control_again_and_does_not_spin():
+    engine, sdk, runner, _ = make(BOARD)
+    engine.change("", lambda look: RED)
+    runner.run()
+    got, done = results()
+    real_release = sdk.release
+
+    def release_with_a_turn_meanwhile():
+        engine.change("", lambda look: VIOLET, done)  # the user turns a knob while ReleaseControl runs
+        real_release()
+
+    sdk.release = release_with_a_turn_meanwhile
+    engine.release()
+    rounds = []
+    real_step = engine.step
+
+    def counted():
+        rounds.append(1)
+        assert len(rounds) < 50, "the worker spins"
+        return real_step()
+
+    engine.step = counted
+    runner.run()
+    assert got == [True] and engine.view().control == Control.HELD and sdk.calls.count("acquire") == 2
+    assert sdk.writes()[-1] == frame(VIOLET, 8)
+
+
+def test_a_change_while_a_failure_hands_back_tries_again():
+    engine, sdk, runner, _ = make(BOARD)
+    engine.change("", lambda look: RED)
+    runner.run()
+    sdk.fail["write"] = ControlFailed("Apply failed")
+    got, done = results()
+
+    def release_with_a_turn_meanwhile():
+        del sdk.fail["write"]
+        engine.change("", lambda look: VIOLET, done)
+        sdk.held = False
+
+    sdk.release = release_with_a_turn_meanwhile
+    engine.change("", lambda look: brighter(look, -1, 5))
+    runner.run()
+    assert got == [True] and engine.view().control == Control.HELD
+
+
+def test_release_asked_while_control_is_being_taken_writes_nothing():
+    engine, sdk, runner, _ = make()
+    real_acquire = sdk.acquire
+
+    def acquire_then_release_pressed():
+        real_acquire()
+        engine.release()
+
+    sdk.acquire = acquire_then_release_pressed
+    engine.change("", lambda look: RED)
+    runner.run()
+    assert sdk.calls == ["acquire", "devices", "release"] and engine.view().control == Control.RELEASED
+
+
+def test_pacing_is_measured_per_device_from_the_end_of_its_write():
+    clock = FakeClock()
+    engine, sdk, runner, _ = make(BOARD, STRIP, clock=clock)
+    real_write = sdk.write
+
+    def slow_board(device, colors):
+        real_write(device, colors)
+        clock.t += 0.045 if device.id == BOARD.id else 0.012  # Apply() is slow I/O
+
+    sdk.write = slow_board
+    engine.change("", lambda look: RED)
+    runner.run()
+    written = {c[1]: i for i, c in enumerate(sdk.calls) if isinstance(c, tuple)}
+    assert set(written) == {BOARD.id, STRIP.id}
+    strip_done = clock.t
+    engine.change(STRIP.id, lambda look: VIOLET)  # at once: too soon for the strip, written a round later
+    assert engine.step() == FRAME_INTERVAL and sdk.writes(STRIP.id) == [frame(RED, 30)]
+    clock.t = strip_done + FRAME_INTERVAL
+    engine.step()
+    assert sdk.writes(STRIP.id)[-1] == frame(VIOLET, 30)
+
+
+def test_the_caller_thread_does_not_draw():
+    engine, sdk, runner, _ = make(BOARD)
+    seen = []
+    engine.subscribe("a", seen.append, FakeScheduler())
+    runner.run()
+    count = len(seen)
+    for _ in range(3):
+        engine.change("", lambda look: brighter(look, -1, 5))
+    assert len(seen) == count  # nothing drawn on the caller's (WebSocket) thread
+    publishes = [job for job in runner.jobs if job.__name__ == "job"]
+    assert len(publishes) == 1  # one publish job for the burst
+    runner.run()
+    assert seen[-1].default.brightness == 85
