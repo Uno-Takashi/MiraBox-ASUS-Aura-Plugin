@@ -158,7 +158,7 @@ class ComAuraSdk:
             handles.append((device, lights, count, device_type))
         kept, _ = identify(raws)  # devices of a type outside the allow-list are left out, never written
         self._handles = {d.id: handles[d.index] for d in kept}
-        self._lights, self._applied = {}, {}
+        self._lights = {}  # new objects; the Apply() history stays (device ids are stable), so the floor holds
         return kept
 
     def _write(self, device: AuraDevice, colors: Sequence[int]) -> None:

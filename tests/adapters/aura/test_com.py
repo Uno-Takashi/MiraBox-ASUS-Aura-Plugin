@@ -431,3 +431,14 @@ def test_an_elevated_holder_reads_as_busy_and_lock_errors_name_the_lock():
     with pytest.raises(ControlFailed, match=r"the control lock Local\\com\.unotakashi\.asusaura\.control: cannot") as e:
         broken.acquire()
     assert not isinstance(e.value, ControlBusy) and "SwitchMode" not in str(e.value) and log == []
+
+
+def test_listing_again_keeps_the_apply_floor():
+    log = []
+    sdk = make(log, clock=lambda: 5.0)
+    sdk.acquire()
+    [board, _] = sdk.devices()
+    sdk.write(board, [0, 0, 0])
+    sdk.devices()  # the find button while control is held
+    with pytest.raises(GateRefused, match="Apply"):
+        sdk.write(board, [1, 1, 1])

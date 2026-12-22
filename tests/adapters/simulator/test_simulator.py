@@ -86,3 +86,13 @@ def test_a_refused_switch_mode_is_still_handed_back():
     assert sdk.created and not sdk.held
     sdk.release()
     assert sdk.calls[-1] == gate.RELEASE_CONTROL and not sdk.created
+
+
+def test_listing_again_keeps_the_apply_floor():
+    sdk = SimulatedAuraSdk(SimulatedDevice("Board", 0x00010000, 1), clock=lambda: 7.0)
+    sdk.acquire()
+    [board] = sdk.devices()
+    sdk.write(board, [0])
+    [board] = sdk.devices()
+    with pytest.raises(GateRefused, match="Apply"):
+        sdk.write(board, [1])
