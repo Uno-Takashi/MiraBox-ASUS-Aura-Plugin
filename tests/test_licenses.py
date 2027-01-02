@@ -382,12 +382,12 @@ def test_standard_modules_that_link_code_without_a_text_here_are_refused(tmp_pat
 
 # The files of the Python installation in the Windows binaries built with uv's CPython 3.14.11 (the interpreter
 # .python-version pins for every CI run), relative to sys.base_prefix: kind, path. Taken from the plugin and command
-# line binaries of this repository's CI run 53270307076 (pyi-archive_viewer on the CI artifact); replace it with the
-# list of a new build when the interpreter or the bundled modules change.
+# line binaries this repository's CI builds (pyi-archive_viewer on the CI artifact); replace it with the list of a new
+# build when the interpreter or the bundled modules change.
 WINDOWS_PYTHON_FILES = (
-    ("BINARY", "DLLs/libcrypto-3.dll"),
+    ("BINARY", "DLLs/libcrypto-3-x64.dll"),
     ("BINARY", "DLLs/libffi-8.dll"),
-    ("BINARY", "DLLs/libssl-3.dll"),
+    ("BINARY", "DLLs/libssl-3-x64.dll"),
     ("BINARY", "python314.dll"),
     ("BINARY", "vcruntime140.dll"),
     ("EXTENSION", "DLLs/_bz2.pyd"),

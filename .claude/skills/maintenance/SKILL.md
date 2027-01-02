@@ -94,11 +94,12 @@ images, versions) apply here.
      for changes to its tables of contents (`build/*/PYZ-00.toc`, `PKG-00.toc`), which `scripts/licenses.py` reads.
    - **websocket-client**: the MiraBox Stream Dock runtime (`adapters/streamdock/runtime`) and the e2e test.
 3. **Python patch version**: `.python-version` pins it (3.14.11), so local runs and every CI job use the same
-   uv-managed interpreter. Move it to the newest 3.14.x uv offers (`uv python list 3.14`). The binaries are built on
+   interpreter, and always uv's own build of it (`python-preference` in `pyproject.toml`). Move it to the newest 3.14.x uv offers (`uv python list 3.14`). The binaries are built on
    Windows only, so let CI's Windows build run `scripts/licenses.py` before merging (a new layout of the
    interpreter's files shows there as a failed licence step). If the build bundles other files of the Python
    installation than before, refresh `WINDOWS_PYTHON_FILES` in
-   `tests/test_licenses.py` from that build (and `WINDOWS_PYTHON_BUILTINS` from CPython's `PC/config.c`): `gh run download <id> -n build-windows-x86_64 -D .maintenance/build`,
+   `tests/test_licenses.py` from that build (and `WINDOWS_PYTHON_BUILTINS` from CPython's `PC/config.c`):
+   `gh run download <id> -n build-windows-x86_64 -D .maintenance/build`,
    then `uv run pyi-archive_viewer -r -b .maintenance/build/AsusAura.exe` lists what the exe carries.
 4. **Python itself**: when a newer stable Python has been out for three months and comtypes, Pillow,
    websocket-client and PyInstaller support it, update `.python-version`, `requires-python`, ruff's
