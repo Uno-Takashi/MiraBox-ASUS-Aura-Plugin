@@ -1,4 +1,4 @@
-From Zstandard 1.6.0, LICENSE (Zstandard is licensed under it or GPL-2.0, at your choice):
+From Zstandard, LICENSE (Zstandard is licensed under it or GPL-2.0, at your choice):
 
 BSD License
 
