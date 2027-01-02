@@ -64,11 +64,11 @@ leave out the Universal C run-time, which ships with Windows 10 and later.
 
 | Software | Licence | In | Source |
 |---|---|---|---|
-| Python 3.12 (interpreter and standard library) | Python Software Foundation License 2.0 | both | <https://www.python.org/> |
+| Python 3.14 (interpreter and standard library) | Python Software Foundation License 2.0 | both | <https://www.python.org/> |
 | PyInstaller bootloader | GPL-2.0 with the bootloader exception (the built programs may use any licence) | both | <https://github.com/pyinstaller/pyinstaller> |
 | OpenSSL 3 (`libssl`, `libcrypto`) | Apache-2.0 | both | <https://www.openssl.org/> |
 | libffi (for `ctypes`, which comtypes uses) | MIT | both | <https://github.com/libffi/libffi> |
-| Libraries built into Python's modules: bzip2 (`_bz2`), XZ Utils (`_lzma`), HACL* (the hash functions), expat, zlib, libmpdec | bzip2-1.0.6, 0BSD, MIT, MIT, Zlib, BSD-2-Clause | both | listed in THIRD_PARTY_LICENSES.txt |
+| Libraries built into Python's modules: bzip2 (`_bz2`), XZ Utils (`_lzma`), Zstandard (`_zstd`), HACL* (the hash functions), expat, zlib-ng, libmpdec | bzip2-1.0.6, 0BSD, BSD-3-Clause, MIT, MIT, Zlib, BSD-2-Clause | both | listed in THIRD_PARTY_LICENSES.txt |
 | Microsoft Visual C++ run-time (`VCRUNTIME140.dll`) | Microsoft Visual C++ Redistributable licence | both | <https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist> |
 | comtypes | MIT | both | <https://github.com/enthought/comtypes> |
 | Pillow | MIT-CMU (HPND) | the plugin | <https://github.com/python-pillow/Pillow> |

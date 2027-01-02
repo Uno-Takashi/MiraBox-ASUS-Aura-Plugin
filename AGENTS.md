@@ -90,7 +90,7 @@ domain  <-  application  <-  adapters  <-  composition roots
 - **Secrets.** Never read, print or copy any `.env` file.
 - **Language.** Code, comments, docstrings, docs, commit messages and UI strings are in English. Write "MiraBox
   Stream Dock" in prose. Name ASUS and Aura only descriptively; no logos.
-- **Style.** Python 3.12, ruff (line length 120). Keep modules small and typed. Actions are registered explicitly in
+- **Style.** Python 3.14, ruff (line length 120). Keep modules small and typed. Actions are registered explicitly in
   `adapters/streamdock/actions/__init__.py`; lazy imports are listed as hidden imports in the specs.
 - **Tests.** Organised by layer (`tests/domain`, `tests/application` with the fakes in `tests/application/fakes.py`,
   `tests/adapters/*` on the simulator and fake COM objects, `tests/e2e`). Every behaviour change comes with tests that

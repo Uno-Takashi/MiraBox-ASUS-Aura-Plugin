@@ -17,7 +17,7 @@ lists) from Stream Dock keys and knobs: on / off, colour, brightness and effect,
   hardware session).
 - Operating systems: Windows 10 / 11 only (no Aura SDK on macOS; no Stream Dock on Linux). The command line
   `asus-aura.exe` is Windows-only too; on other systems it runs only the simulator.
-- Plugin id: `com.unotakashi.asusaura`; Python 3.12, websocket-client, Pillow, comtypes, PyInstaller.
+- Plugin id: `com.unotakashi.asusaura`; Python 3.14, websocket-client, Pillow, comtypes, PyInstaller.
 
 ## Actions
 

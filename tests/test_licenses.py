@@ -260,12 +260,12 @@ def test_the_package_folder_rule_is_only_for_python_modules_of_one_distribution(
 
 
 def windows_entries():
-    pyd = PIL_DIR / "_imaging.cp312-win_amd64.pyd"
-    ft = PIL_DIR / "_imagingft.cp312-win_amd64.pyd"
+    pyd = PIL_DIR / "_imaging.cp314-win_amd64.pyd"
+    ft = PIL_DIR / "_imagingft.cp314-win_amd64.pyd"
     return (
         {pyd: "pillow", ft: "pillow"},
         [
-            ("python312.dll", BASE / "python312.dll", "BINARY"),
+            ("python314.dll", BASE / "python314.dll", "BINARY"),
             ("VCRUNTIME140.dll", BASE / "vcruntime140.dll", "BINARY"),
             ("VCRUNTIME140_1.dll", BASE / "vcruntime140_1.dll", "BINARY"),
             ("libcrypto-3-x64.dll", BASE / "DLLs" / "libcrypto-3-x64.dll", "BINARY"),
@@ -276,8 +276,9 @@ def windows_entries():
             ("_lzma.pyd", BASE / "DLLs" / "_lzma.pyd", "EXTENSION"),
             ("_bz2.pyd", BASE / "DLLs" / "_bz2.pyd", "EXTENSION"),
             ("_uuid.pyd", BASE / "DLLs" / "_uuid.pyd", "EXTENSION"),
-            ("PIL\\_imaging.cp312-win_amd64.pyd", pyd, "EXTENSION"),
-            ("PIL\\_imagingft.cp312-win_amd64.pyd", ft, "EXTENSION"),  # FreeType, HarfBuzz, ... linked in
+            ("_zstd.pyd", BASE / "DLLs" / "_zstd.pyd", "EXTENSION"),
+            ("PIL\\_imaging.cp314-win_amd64.pyd", pyd, "EXTENSION"),
+            ("PIL\\_imagingft.cp314-win_amd64.pyd", ft, "EXTENSION"),  # FreeType, HarfBuzz, ... linked in
         ],
     )
 
@@ -290,12 +291,14 @@ def test_a_windows_build(tmp_path, monkeypatch):
     assert set(found) == {
         "Python",
         "XZ Utils (liblzma)",
+        "Zstandard (libzstd)",
         "bzip2",
+        "zlib-ng",
         "HACL*",
         "pillow",
         "PyInstaller bootloader and run-time",
     }
-    assert {"PIL\\_imaging.cp312-win_amd64.pyd", "PIL\\_imagingft.cp312-win_amd64.pyd"} <= found["pillow"].bundled
+    assert {"PIL\\_imaging.cp314-win_amd64.pyd", "PIL\\_imagingft.cp314-win_amd64.pyd"} <= found["pillow"].bundled
 
 
 def test_a_windows_build_reports_every_library_without_a_licence(tmp_path, monkeypatch):
@@ -358,7 +361,7 @@ def test_files_of_the_python_installation():
     assert part("x.dat", "DATA", licenses.norm(BASE / "share" / "x.dat"), stdlib)[0]
     assert part("_bisect.pyd", "EXTENSION", "", stdlib) == (None, "_bisect")
     assert part("_sqlite3.pyd", "EXTENSION", "", stdlib) == (None, "_sqlite3")
-    assert part("python312.dll", "BINARY", "", stdlib) == (None, None)
+    assert part("python314.dll", "BINARY", "", stdlib) == (None, None)
     assert part("python3.dll", "BINARY", "", stdlib) == (None, None)
     assert part("VCRUNTIME140_1.dll", "BINARY", "", stdlib) == (None, None)
     assert part("LIBCRYPTO-3-X64.DLL", "BINARY", "", stdlib) == (None, None)  # Windows file names have no case
@@ -386,7 +389,7 @@ WINDOWS_PYTHON_FILES = (
     ("BINARY", "DLLs/libcrypto-3-x64.dll"),
     ("BINARY", "DLLs/libffi-8.dll"),
     ("BINARY", "DLLs/libssl-3-x64.dll"),
-    ("BINARY", "python312.dll"),
+    ("BINARY", "python314.dll"),
     ("BINARY", "vcruntime140.dll"),
     ("EXTENSION", "DLLs/_bz2.pyd"),
     ("EXTENSION", "DLLs/_ctypes.pyd"),
@@ -397,28 +400,40 @@ WINDOWS_PYTHON_FILES = (
     ("EXTENSION", "DLLs/_queue.pyd"),
     ("EXTENSION", "DLLs/_socket.pyd"),
     ("EXTENSION", "DLLs/_ssl.pyd"),
+    ("EXTENSION", "DLLs/_zstd.pyd"),
     ("EXTENSION", "DLLs/pyexpat.pyd"),
     ("EXTENSION", "DLLs/select.pyd"),
     ("EXTENSION", "DLLs/unicodedata.pyd"),
 )
-CPYTHON_3_12_16_WINDOWS_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.12.16 (Windows)
+# sys.builtin_module_names of CPython 3.14.11 on Windows (PC/config.c)
+WINDOWS_PYTHON_BUILTINS = (
     "_abc _ast _bisect _blake2 _codecs _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw "
-    "_collections _contextvars _csv _datetime _functools _heapq _imp _io _json _locale _lsprof _md5 _multibytecodec "
-    "_opcode _operator _pickle _random _sha1 _sha2 _sha3 _signal _sre _stat _statistics _string _struct _symtable "
-    "_thread _tokenize _tracemalloc _typing _warnings _weakref _winapi _xxinterpchannels _xxsubinterpreters array "
-    "atexit audioop binascii builtins cmath errno faulthandler gc itertools marshal math mmap msvcrt nt sys time "
-    "winreg xxsubtype zlib"
+    "_collections _contextvars _csv _datetime _functools _heapq _hmac _imp _interpchannels _interpqueues "
+    "_interpreters _io _json _locale _lsprof _md5 _multibytecodec _opcode _operator _pickle _random _sha1 _sha2 "
+    "_sha3 _signal _sre _stat _statistics _string _struct _suggestions _symtable _sysconfig _thread _tokenize "
+    "_tracemalloc _types _typing _warnings _weakref _winapi array atexit binascii builtins cmath errno faulthandler "
+    "gc itertools marshal math mmap msvcrt nt sys time winreg xxsubtype zlib"
 ).split()
 # what the licence file lists for Python (and the bootloader every build has)
-PYTHON_PARTS = {"Python", "HACL*", "XZ Utils (liblzma)", "bzip2", "PyInstaller bootloader and run-time"}
+PYTHON_PARTS = {
+    "Python",
+    "HACL*",
+    "XZ Utils (liblzma)",
+    "Zstandard (libzstd)",
+    "bzip2",
+    "zlib-ng",
+    "PyInstaller bootloader and run-time",
+}
 
 
-def test_the_real_windows_build_with_uvs_cpython_3_12_16(tmp_path):
+def test_the_real_windows_build_with_uvs_cpython(tmp_path):
     binaries = [(relative.rsplit("/", 1)[-1], BASE / relative, kind) for kind, relative in WINDOWS_PYTHON_FILES]
     build = write_tocs(tmp_path / "build", modules=[("json", Path(json.__file__))], binaries=binaries)
-    found = by_name(licenses.collect([build], builtins=CPYTHON_3_12_16_WINDOWS_BUILTINS))
+    found = by_name(licenses.collect([build], builtins=WINDOWS_PYTHON_BUILTINS))
     assert set(found) == PYTHON_PARTS
-    assert "_md5" in next(iter(found["HACL*"].bundled))  # built in on Windows
+    assert found["HACL*"].bundled == {
+        "linked into Python (_md5, _sha1, _sha2, _sha3, _blake2, _hmac)"
+    }  # built in on Windows
     assert found["bzip2"].bundled == {"linked into Python (_bz2)"}
 
 
@@ -434,7 +449,16 @@ def test_packaging_holds_exactly_the_texts_a_windows_build_can_need():
     assert (
         present
         == named
-        == {"bzip2.txt", "cpython-incorporated.txt", "hacl.txt", "msvc-runtime.txt", "sqlite.txt", "xz.txt"}
+        == {
+            "bzip2.txt",
+            "cpython-incorporated.txt",
+            "hacl.txt",
+            "msvc-runtime.txt",
+            "sqlite.txt",
+            "xz.txt",
+            "zlib-ng.txt",
+            "zstd.txt",
+        }
     )
     for name in named:
         assert licenses.text_of(name).strip(), name
