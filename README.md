@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/Uno-Takashi/MiraBox-ASUS-Aura-Plugin)](https://github.com/Uno-Takashi/MiraBox-ASUS-Aura-Plugin/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Uno-Takashi/MiraBox-ASUS-Aura-Plugin/total)](https://github.com/Uno-Takashi/MiraBox-ASUS-Aura-Plugin/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows-informational)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 

@@ -134,7 +134,7 @@ def parse_choice(value: object, choices: tuple[int, ...], default: int) -> int:
     """A numeric setting ("5" or 5) if it is one of `choices`, else the default."""
     try:
         n = int(str(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
     return n if n in choices else default
 
@@ -156,6 +156,6 @@ def parse_speed(value: object, default: Speed = Speed.NORMAL) -> Speed:
 def parse_brightness(value: object, default: int = 100) -> int:
     try:
         n = int(str(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
     return min(max(n, 0), 100)

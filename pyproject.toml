@@ -5,7 +5,7 @@ description = "MiraBox Stream Dock plugin, command line and Python library for t
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "comtypes>=1.4; sys_platform == 'win32'",
     "pillow>=11",
@@ -24,6 +24,9 @@ dev = [
 [tool.uv]
 # Do not resolve versions published less than a day ago (a delay against hijacked releases).
 exclude-newer = "1 day"
+# Only uv's own Python builds: a runner image or a PC may carry the same version built with other libraries, and the
+# binaries would bundle that one (packaging/licenses describes uv's build).
+python-preference = "only-managed"
 package = false
 
 [tool.pytest.ini_options]
@@ -55,7 +58,7 @@ exclude_also = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py314"
 src = ["src", "."]
 
 [tool.ruff.lint]

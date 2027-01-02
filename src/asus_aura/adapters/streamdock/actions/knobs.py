@@ -34,7 +34,7 @@ from .base import AuraAction
 def _ticks(payload: dict) -> int:
     try:
         return int(payload.get("ticks") or 0)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0
 
 
